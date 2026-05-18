@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de Cadastro — MB Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   CSS VARIABLES — MB FINANCE DESIGN SYSTEM
+════════════════════════════════════════ */
+:root {
+  --sidebar:    #0d385c;
+  --royal:      #0069c2;
+  --header:     #0c4a75;
+  --bg:         #f0f4f8;
+  --card:       #ffffff;
+  --text-main:  #0a2540;
+  --text-sec:   #627d98;
+  --green:      #138a41;
+  --blue-in:    #005ea2;
+  --border:     #d9e3ed;
+  --input-bg:   #f7f9fc;
+  --shadow:     0 4px 12px rgba(0,0,0,0.07);
+  --shadow-sm:  0 2px 6px rgba(0,0,0,0.05);
+  --r:          8px;
+  --r-sm:       6px;
+  --font:       'Lato', sans-serif;
+
+  /* === REGRA 1: Variáveis de alerta para Cenário D (Inadimplente) === */
+  --alert-bg:     #ffebee;  /* fundo vermelho suave para formulário em alerta */
+  --alert-border: #d32f2f;  /* borda vermelha para campos em estado de alerta */
+  --alert-text:   #b71c1c;  /* texto de alerta crítico */
+}
+
+/* ════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+input, select, textarea, button { font-family: var(--font); }
+
+/* ════════════════════════════════════════
+   REGRA 1: CLASSES DE ESTADO DE ALERTA GLOBAL
+   Aplicadas dinamicamente via JS na tag <body> ou no .content
+   para mudar a identidade visual no Cenário D (Inadimplente)
+════════════════════════════════════════ */
+
+/* Cenário D — Formulário em modo de alerta (cliente inadimplente) */
+body.alerta-inadimplente .card {
+  /* Aplica fundo vermelho suave em todos os cards do formulário */
+  background: var(--alert-bg);
+  border-color: var(--alert-border);
+}
+body.alerta-inadimplente .content {
+  /* Fundo geral da área de conteúdo também muda */
+  background: #fff5f5;
+}
+body.alerta-inadimplente .field input,
+body.alerta-inadimplente .field select,
+body.alerta-inadimplente .field textarea {
+  /* Bordas dos inputs ficam avermelhadas para sinalizar risco */
+  border-color: #ef9a9a;
+  background: #fff8f8;
+}
+body.alerta-inadimplente .card-title {
+  /* Título das seções com cor de alerta */
+  color: var(--alert-text);
+}
+body.alerta-inadimplente .sec-title {
+  color: var(--alert-text);
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════ */
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  z-index: 200;
+  overflow-y: auto;
+}
+.sl-brand {
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sl-brand-icon {
+  width: 36px; height: 36px;
+  background: var(--royal);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sl-brand-icon svg { width: 20px; height: 20px; fill: #fff; }
+.sl-brand-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: .3px; }
+.sl-brand-sub  { font-size: 10px; color: rgba(255,255,255,0.45); letter-spacing: .5px; }
+
+/* Progresso na sidebar */
+.sl-prog {
+  margin: 14px 14px 0;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.sl-prog-row {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: rgba(255,255,255,0.5);
+  margin-bottom: 5px;
+}
+.sl-prog-row span:last-child { color: var(--green); font-weight: 700; }
+.sl-prog-bar { height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+.sl-prog-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width .4s ease; }
+
+/* Navegação */
+.sl-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+.sl-sec { font-size: 9px; color: rgba(255,255,255,0.35); letter-spacing: 1.2px; text-transform: uppercase; padding: 8px 10px 3px; font-weight: 700; margin-top: 4px; }
+.sl-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: var(--r-sm);
+  cursor: pointer; transition: all .15s;
+  color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 400;
+  position: relative;
+}
+.sl-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.sl-item.active {
+  background: var(--royal);
+  color: #fff; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,105,194,0.35);
+}
+.sl-item.done { color: rgba(255,255,255,0.55); }
+.sl-item.done::after { content: '✓'; position: absolute; right: 10px; color: var(--green); font-size: 11px; font-weight: 700; }
+.sl-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: .8; }
+.sl-item.active .sl-icon, .sl-item:hover .sl-icon { opacity: 1; }
+.sl-num {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; flex-shrink: 0;
+  color: rgba(255,255,255,0.6);
+}
+.sl-item.active .sl-num { background: rgba(255,255,255,0.2); color: #fff; }
+.sl-item.done .sl-num { background: rgba(19,138,65,0.25); color: var(--green); }
+
+/* Ações de navegação na sidebar */
+.sl-nav-acts { display: flex; gap: 5px; padding: 8px 8px 4px; margin-top: 8px; }
+.bn {
+  flex: 1; padding: 7px 0; border-radius: var(--r-sm);
+  border: 1px solid rgba(255,255,255,0.2);
+  background: none; color: rgba(255,255,255,0.6);
+  font-size: 12px; cursor: pointer; transition: .15s; font-weight: 500;
+}
+.bn:hover { border-color: rgba(255,255,255,0.45); color: #fff; }
+.bn:disabled { opacity: .3; cursor: not-allowed; }
+.bn.next { background: var(--royal); border-color: var(--royal); color: #fff; font-weight: 700; }
+.bn.next:hover { background: #005ead; }
+
+/* Fundo da sidebar */
+.sl-bottom { border-top: 1px solid rgba(255,255,255,0.08); padding: 12px 10px; flex-shrink: 0; }
+.sl-audit {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--r-sm);
+  padding: 9px 11px; font-size: 10px;
+  color: rgba(255,255,255,0.4); margin-bottom: 8px;
+}
+.sl-audit strong { display: block; color: rgba(255,255,255,0.6); font-size: 9px; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+.sl-ai { display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+.sl-ad { width: 4px; height: 4px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.sl-btn {
+  width: 100%; padding: 7px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: var(--r-sm);
+  color: rgba(255,255,255,0.55); font-size: 11px; cursor: pointer;
+  transition: .15s; display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 5px;
+}
+.sl-btn:hover { border-color: rgba(255,255,255,0.3); color: #fff; background: rgba(255,255,255,0.1); }
+.powered {
+  text-align: center; font-size: 10px;
+  color: rgba(255,255,255,0.25); letter-spacing: .5px; margin-top: 6px;
+}
+.powered span { color: rgba(255,255,255,0.45); font-weight: 700; }
+
+/* ════════════════════════════════════════
+   MAIN WRAPPER
+════════════════════════════════════════ */
+.main { margin-left: 220px; display: flex; flex-direction: column; min-height: 100vh; width: calc(100% - 220px); }
+
+/* ════════════════════════════════════════
+   HEADER
+════════════════════════════════════════ */
+.header {
+  background: var(--header);
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.h-search {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 6px 14px;
+  width: 320px;
+}
+.h-search input {
+  background: none; border: none; outline: none;
+  color: #fff; font-size: 12px; width: 100%;
+}
+.h-search input::placeholder { color: rgba(255,255,255,0.5); }
+.h-search svg { width: 14px; height: 14px; fill: rgba(255,255,255,0.5); flex-shrink: 0; }
+.h-right { display: flex; align-items: center; gap: 14px; }
+.h-notif {
+  width: 32px; height: 32px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; transition: .15s;
+}
+.h-notif:hover { background: rgba(255,255,255,0.2); }
+.h-notif svg { width: 16px; height: 16px; fill: #fff; }
+.h-notif-dot {
+  position: absolute; top: 4px; right: 4px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ff5252; border: 1.5px solid var(--header);
+}
+.h-user { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.h-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--royal);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff; border: 2px solid rgba(255,255,255,0.25);
+}
+.h-user-name { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 500; }
+.h-chevron { width: 12px; height: 12px; fill: rgba(255,255,255,0.5); }
+
+/* Smart Status Bar */
+.status-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+}
+.sb-cell {
+  flex: 1; min-width: 130px;
+  padding: 0 16px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.sb-cell:first-child { padding-left: 0; }
+.sb-cell:last-child { border-right: none; padding-right: 0; }
+.sb-lbl { font-size: 9px; color: var(--text-sec); text-transform: uppercase; letter-spacing: .8px; font-weight: 700; }
+.sb-val { font-size: 13px; font-weight: 700; color: var(--text-main); font-family: 'Lato', monospace; }
+.sb-val.green { color: var(--green); }
+.sb-val.blue  { color: var(--royal); }
+.sb-val.purple{ color: #7c3aed; }
+.sb-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 9px; font-weight: 700; letter-spacing: .3px;
+}
+.sb-and  { background: #fff8e1; color: #f59e0b; border: 1px solid #fde68a; }
+.sb-pend { background: #fff0f0; color: #ef4444; border: 1px solid #fca5a5; }
+.sb-fin  { background: #ecfdf5; color: var(--green); border: 1px solid #6ee7b7; }
+.sb-prog { display: flex; align-items: center; gap: 8px; }
+.sb-bar  { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 55px; }
+.sb-fill { height: 100%; background: var(--royal); border-radius: 3px; transition: width .4s; }
+.sb-pct  { font-size: 12px; font-weight: 700; color: var(--royal); }
+
+/* ════════════════════════════════════════
+   PROGRESS TABS
+════════════════════════════════════════ */
+.prog-wrap {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.prog-tabs { display: flex; }
+.ptab {
+  flex: 1; padding: 8px 4px 10px;
+  font-size: 11px; font-weight: 700; color: var(--text-sec);
+  cursor: pointer; border-bottom: 2.5px solid transparent;
+  transition: .2s; text-align: center;
+  white-space: nowrap; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; text-transform: uppercase; letter-spacing: .5px;
+}
+.ptab:hover { color: var(--royal); }
+.ptab.active { color: var(--royal); border-bottom-color: var(--royal); }
+.ptab.done   { color: var(--green); border-bottom-color: var(--green); }
+.pt-ic { font-size: 13px; }
+
+/* ════════════════════════════════════════
+   CONTENT
+════════════════════════════════════════ */
+.content { flex: 1; padding: 22px 24px 60px; transition: background 0.3s ease; }
+
+/* Título da página */
+.page-title-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.page-title {
+  font-size: 20px; font-weight: 900;
+  text-transform: uppercase; color: var(--text-main); letter-spacing: .5px;
+}
+.page-title span { color: var(--royal); }
+.page-sub { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+/* REGRA 5: Removido o botão "Próxima Etapa" do topo.
+   O pt-actions agora contém apenas o "Salvar Rascunho" */
+.pt-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ════════════════════════════════════════
+   CARDS
+════════════════════════════════════════ */
+.card {
+  background: var(--card); border-radius: var(--r);
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  padding: 18px 20px; margin-bottom: 14px;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.card-title {
+  font-size: 10px; font-weight: 900; text-transform: uppercase;
+  letter-spacing: .9px; color: var(--text-sec);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  transition: color 0.3s ease;
+}
+.ctl { flex: 1; height: 1px; background: var(--border); }
+.card-title .chip { flex-shrink: 0; }
+
+/* ════════════════════════════════════════
+   SECTION HEADER
+════════════════════════════════════════ */
+.sec-hd { margin-bottom: 14px; }
+.sec-title {
+  font-size: 15px; font-weight: 900; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--text-main);
+  display: flex; align-items: center; gap: 9px;
+  transition: color 0.3s ease;
+}
+.sec-ic {
+  width: 28px; height: 28px;
+  background: #e8f0fb; border: 1px solid #b3cef0;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.sec-desc { font-size: 11px; color: var(--text-sec); margin-top: 3px; margin-left: 37px; }
+
+/* ════════════════════════════════════════
+   FORM GRID
+════════════════════════════════════════ */
+.fg  { display: grid; gap: 12px; }
+.fg1 { grid-template-columns: 1fr; }
+.fg2 { grid-template-columns: 1fr 1fr; }
+.fg3 { grid-template-columns: 1fr 1fr 1fr; }
+.fg4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.fg21{ grid-template-columns: 2fr 1fr; }
+.fgcep { grid-template-columns: 145px 65px 1fr 1fr; }
+.s2 { grid-column: span 2; }
+.s3 { grid-column: span 3; }
+.s4 { grid-column: span 4; }
+@media(max-width:900px){
+  .fg3,.fg4{ grid-template-columns:1fr 1fr; }
+  .fgcep   { grid-template-columns:1fr 1fr; }
+}
+
+/* ════════════════════════════════════════
+   FIELDS
+════════════════════════════════════════ */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-size: 11px; font-weight: 700; color: var(--text-main);
+  text-transform: uppercase; letter-spacing: .5px;
+  display: flex; align-items: center; gap: 3px;
+}
+.req { color: var(--royal); font-size: 13px; line-height: 1; text-transform: none; }
+.field input, .field select, .field textarea {
+  background: var(--input-bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-main);
+  padding: 9px 11px;
+  font-size: 13px;
+  transition: border-color .15s, box-shadow .15s, background 0.3s ease;
+  outline: none; width: 100%;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--royal);
+  box-shadow: 0 0 0 3px rgba(0,105,194,0.1);
+  background: #fff;
+}
+.field input[readonly] {
+  background: #e8edf2; cursor: default; color: var(--text-sec);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--text-sec); font-weight: 400; }
+.field input.valid   { border-color: var(--green); background: #f0fdf4; }
+.field input.invalid, .field select.invalid { border-color: #ef4444; background: #fff8f8; }
+.fmsg { font-size: 10px; margin-top: 1px; display: none; }
+.field input.invalid ~ .fmsg, .field select.invalid ~ .fmsg { display: block; color: #ef4444; }
+.field input.valid   ~ .fmsg.ok { display: block; color: var(--green); }
+select option { background: #fff; }
+.field textarea { resize: vertical; min-height: 80px; }
+.field input:disabled, .field select:disabled { opacity: .4; cursor: not-allowed; }
+.field-hint { font-size: 10px; color: var(--text-sec); margin-top: 2px; }
+
+/* ════════════════════════════════════════
+   TOGGLE
+════════════════════════════════════════ */
+.tgroup { display: flex; gap: 6px; }
+.tbtn {
+  flex: 1; padding: 8px 0;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-sec); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: .15s;
+}
+.tbtn:hover { border-color: var(--royal); color: var(--royal); }
+.tbtn.active { border-color: var(--royal); background: var(--royal); color: #fff; }
+
+/* ════════════════════════════════════════
+   RADIO PILLS
+════════════════════════════════════════ */
+.rgroup { display: flex; flex-wrap: wrap; gap: 6px; }
+.rpill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 20px; cursor: pointer; transition: .15s;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-sec); user-select: none;
+  background: var(--input-bg);
+}
+.rpill:hover { border-color: var(--royal); color: var(--royal); }
+.rpill input { display: none; }
+.rpill.sel { border-color: var(--royal); background: var(--royal); color: #fff; }
+.rdot {
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1.5px solid currentColor; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.rpill.sel .rdot::after {
+  content: ''; display: block; width: 3px; height: 3px;
+  border-radius: 50%; background: #fff;
+}
+
+/* ════════════════════════════════════════
+   CHECKBOX
+════════════════════════════════════════ */
+.chkrow {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px;
+  background: var(--input-bg); border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); cursor: pointer; transition: .15s;
+}
+.chkrow:hover { border-color: var(--royal); }
+.chkrow input[type=checkbox] { display: none; }
+.cbox {
+  width: 17px; height: 17px; border: 1.5px solid var(--border);
+  border-radius: 4px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: .15s; margin-top: 2px; background: #fff;
+}
+.chkrow.chk .cbox { background: var(--royal); border-color: var(--royal); }
+.cbox svg { display: none; width: 10px; height: 10px; stroke: #fff; stroke-width: 2.5; fill: none; }
+.chkrow.chk .cbox svg { display: block; }
+.clbl { font-size: 12px; color: var(--text-sec); line-height: 1.5; }
+.clbl strong { color: var(--text-main); font-weight: 700; }
+
+/* ════════════════════════════════════════
+   PPE
+════════════════════════════════════════ */
+.ppe-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(170px,1fr)); gap: 5px; margin-top: 10px; }
+.ppeitem {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 10px;
+  background: var(--input-bg); border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); cursor: pointer;
+  font-size: 12px; color: var(--text-sec); transition: .15s; user-select: none;
+}
+.ppeitem:hover { border-color: var(--royal); color: var(--royal); }
+.ppeitem.chk  { border-color: #7c3aed; background: #f5f3ff; color: #7c3aed; }
+.ppecb {
+  width: 14px; height: 14px;
+  border: 1.5px solid currentColor; border-radius: 3px;
+  flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; font-size: 9px; font-weight: 700;
+}
+.ppeitem.chk .ppecb::after { content: '✓'; }
+
+/* ════════════════════════════════════════
+   ANIMATED CONDITIONAL BLOCK
+════════════════════════════════════════ */
+.cblock {
+  overflow: hidden;
+  transition: max-height .35s ease, opacity .3s ease;
+  max-height: 0; opacity: 0; pointer-events: none;
+}
+.cblock.open { max-height: 1200px; opacity: 1; pointer-events: all; }
+
+/* ════════════════════════════════════════
+   SCORE PANEL
+════════════════════════════════════════ */
+.score-panel {
+  background: var(--input-bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); padding: 13px 16px; margin-top: 10px; display: none;
+}
+.score-panel.vis { display: block; animation: fup .3s ease; }
+@keyframes fup { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.sg { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.si { text-align: center; }
+.sv { font-size: 18px; font-weight: 900; }
+.sv.g { color: var(--green); } .sv.m { color: #f59e0b; } .sv.b { color: #ef4444; }
+.sbar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.sfill { height: 100%; border-radius: 2px; transition: width 1.2s ease; }
+.sfill.g { background: var(--green); } .sfill.m { background: #f59e0b; } .sfill.b { background: #ef4444; }
+.slbl { font-size: 9px; color: var(--text-sec); margin-top: 3px; text-transform: uppercase; font-weight: 700; letter-spacing: .5px; }
+
+/* ════════════════════════════════════════
+   REGRA 1: CARD DE FEEDBACK DINÂMICO DO CLIENTE
+   Exibido no topo da Aba 2 após preenchimento de Nome + Data de Nascimento + CPF
+════════════════════════════════════════ */
+
+/* Card de feedback — contêiner geral */
+#cliente-feedback-card {
+  display: none;                /* Oculto por padrão; JS faz display:block */
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  animation: fup 0.4s ease;
+  border: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+#cliente-feedback-card.show { display: block; }
+
+/* ── Cenário A: Cliente Novo ── */
+#cliente-feedback-card.cenario-a {
+  background: #f0f9ff;
+  border-color: #b3cef0;
+}
+/* ── Cenário B: Regular sem contrato ── */
+#cliente-feedback-card.cenario-b {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+/* ── Cenário C: Regular com contrato vigente ── */
+#cliente-feedback-card.cenario-c {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+/* ── Cenário D: Inadimplente ── */
+#cliente-feedback-card.cenario-d {
+  background: #fff1f2;
+  border-color: var(--alert-border);
+}
+
+/* Cabeçalho do card de feedback */
+.cfb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cfb-cliente-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cfb-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 900;
+  flex-shrink: 0;
+}
+.cenario-a .cfb-avatar { background: #dbeafe; color: var(--royal); }
+.cenario-b .cfb-avatar { background: #dcfce7; color: var(--green); }
+.cenario-c .cfb-avatar { background: #fef9c3; color: #b45309; }
+.cenario-d .cfb-avatar { background: #fee2e2; color: var(--alert-border); }
+
+.cfb-nome {
+  font-size: 16px; font-weight: 900;
+  color: var(--text-main);
+}
+.cfb-idade {
+  font-size: 11px; color: var(--text-sec);
+  font-weight: 500;
+}
+
+/* Badge de status do cliente */
+.cfb-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 10px; font-weight: 900; letter-spacing: .4px;
+  text-transform: uppercase;
+}
+.cenario-a .cfb-badge { background: #dbeafe; color: var(--royal); border: 1.5px solid #93c5fd; }
+.cenario-b .cfb-badge { background: #dcfce7; color: var(--green); border: 1.5px solid #86efac; }
+.cenario-c .cfb-badge { background: #fef9c3; color: #92400e; border: 1.5px solid #fde68a; }
+.cenario-d .cfb-badge { background: #fee2e2; color: var(--alert-border); border: 1.5px solid #fca5a5; }
+
+/* Mensagem extra para operador (Cenários C e D) */
+.cfb-operador-msg {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.cenario-c .cfb-operador-msg {
+  background: #fff8e1;
+  border: 1.5px solid #fde68a;
+  color: #92400e;
+}
+.cenario-d .cfb-operador-msg {
+  background: #ffebee;
+  border: 1.5px solid var(--alert-border);
+  color: var(--alert-text);
+  font-weight: 700;
+}
+
+/* Dados históricos (Cenário B) */
+.cfb-historico {
+  display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap;
+}
+.cfb-stat {
+  display: flex; flex-direction: column;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: var(--r-sm);
+  padding: 6px 14px;
+  text-align: center;
+}
+.cfb-stat-num { font-size: 20px; font-weight: 900; color: var(--green); }
+.cfb-stat-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-sec); }
+
+/* ════════════════════════════════════════
+   BANK SECTION
+════════════════════════════════════════ */
+.bsec {
+  background: var(--input-bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 10px;
+}
+.blbl {
+  font-size: 10px; font-weight: 900; color: var(--royal);
+  text-transform: uppercase; letter-spacing: .7px;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 7px;
+}
+.bnum {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--royal); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+
+/* PIX */
+.pix-card {
+  background: linear-gradient(135deg, #e8f5e9, #f0fdf4);
+  border: 1.5px solid #a7f3d0;
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 12px;
+}
+.pix-lbl {
+  font-size: 10px; font-weight: 900; color: var(--green);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* ════════════════════════════════════════
+   REGRA 4: PAYMENT DATE — APENAS CALENDÁRIO NATIVO
+   O select antigo "Dia Fixo de Pagamento" foi removido.
+   Mantemos somente a grade visual de dias (datepicker nativo).
+════════════════════════════════════════ */
+.payment-date-card {
+  background: linear-gradient(135deg, #e8f0fb, #f0f4ff);
+  border: 1.5px solid #b3cef0;
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.payment-date-lbl {
+  font-size: 10px; font-weight: 900; color: var(--royal);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.payment-date-lbl svg { width: 14px; height: 14px; fill: var(--royal); }
+
+/* Grade de botões de dia — o usuário clica diretamente no número */
+.payment-day-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 10px; }
+.pd-btn {
+  padding: 7px 0; text-align: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm); font-size: 12px; font-weight: 700;
+  color: var(--text-sec); background: #fff; cursor: pointer; transition: .15s;
+}
+.pd-btn:hover { border-color: var(--royal); color: var(--royal); background: #e8f0fb; }
+.pd-btn.sel   { border-color: var(--royal); background: var(--royal); color: #fff; }
+
+/* Input hidden para armazenar o dia selecionado no calendário */
+#dia_pagamento_hidden { display: none; }
+
+/* Indicador do dia selecionado */
+.pd-selected-display {
+  margin-top: 8px;
+  font-size: 12px; font-weight: 700;
+  color: var(--royal);
+  min-height: 20px;
+}
+
+/* ════════════════════════════════════════
+   REGRA 2: CAMPOS CONDICIONAIS DE APOSENTADO/PENSIONISTA
+   Dropdown de órgão e campo "Outro" aparecem/desaparecem conforme seleção
+════════════════════════════════════════ */
+/* Os cblocks existentes já cobrem a animação de entrada/saída.
+   Estilos específicos para o sub-bloco de aposentado/pensionista: */
+#b-apos-orgao {
+  /* padding superior para separar visualmente do select pai */
+  padding-top: 2px;
+}
+
+/* ════════════════════════════════════════
+   REGRA 3: DADOS PATRIMONIAIS
+   Bloco de descrição detalhada de bens exibido quando "Sim" é selecionado
+════════════════════════════════════════ */
+#b-bens-detalhe {
+  margin-top: 8px;
+}
+.bens-textarea-wrap {
+  position: relative;
+}
+.bens-textarea-wrap textarea {
+  min-height: 100px;
+  padding-bottom: 24px;
+}
+.bens-char-cnt {
+  position: absolute; bottom: 8px; right: 9px;
+  font-size: 10px; color: var(--text-sec);
+  pointer-events: none; font-weight: 700;
+}
+
+/* ════════════════════════════════════════
+   REFS
+════════════════════════════════════════ */
+.refcard {
+  background: var(--input-bg); border: 1.5px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 9px;
+}
+.rnum {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--royal); color: #fff;
+  font-size: 10px; font-weight: 900; margin-bottom: 10px;
+}
+
+/* ════════════════════════════════════════
+   DROPZONE
+════════════════════════════════════════ */
+.dz {
+  border: 2px dashed var(--border); border-radius: var(--r);
+  padding: 20px; text-align: center; cursor: pointer;
+  transition: .2s; position: relative; background: var(--input-bg);
+}
+.dz:hover, .dz.drag { border-color: var(--royal); background: #e8f0fb; }
+.dz input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dz-icon { font-size: 24px; margin-bottom: 6px; color: var(--text-sec); }
+.dz-txt  { font-size: 11px; color: var(--text-sec); }
+.dz-txt strong { color: var(--royal); }
+.dz-prev { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.dzthumb {
+  width: 68px; height: 68px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--border); background: #fff;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; position: relative; overflow: hidden;
+}
+.dzthumb img { width: 100%; height: 100%; object-fit: cover; }
+.dztname {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,37,64,.8); font-size: 8px; padding: 2px 3px;
+  text-align: center; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dzdel {
+  position: absolute; top: 2px; right: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: #ef4444; border: none; cursor: pointer;
+  font-size: 8px; display: flex; align-items: center; justify-content: center;
+  color: #fff; opacity: 0; transition: .15s;
+}
+.dzthumb:hover .dzdel { opacity: 1; }
+.dzdoc { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dzext { font-size: 10px; font-weight: 900; color: var(--royal); }
+
+/* ════════════════════════════════════════
+   OBS
+════════════════════════════════════════ */
+.obs-wrap { position: relative; }
+.obs-wrap textarea { padding-bottom: 22px; }
+.charcnt { position: absolute; bottom: 8px; right: 9px; font-size: 10px; color: var(--text-sec); pointer-events: none; font-weight: 700; }
+
+/* ════════════════════════════════════════
+   CHECKLIST / SUMMARY
+════════════════════════════════════════ */
+.chklist { display: flex; flex-direction: column; gap: 5px; }
+.cli {
+  display: flex; align-items: center; gap: 8px; font-size: 12px;
+  padding: 8px 12px; border-radius: var(--r-sm);
+  background: var(--input-bg); border: 1.5px solid var(--border);
+}
+.cli-ok   { color: var(--green); }
+.cli-pend { color: #f59e0b; }
+.cli-ic   { font-size: 13px; flex-shrink: 0; }
+.cli-lbl  { flex: 1; font-weight: 500; }
+.cli-st   { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; }
+.summ-card { background: var(--input-bg); border: 1.5px solid var(--border); border-radius: var(--r); overflow: hidden; margin-top: 12px; }
+.summ-head {
+  padding: 10px 16px; background: var(--sidebar); color: rgba(255,255,255,0.8);
+  font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .7px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.summ-body { padding: 0; }
+.srow {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 7px 16px; border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.srow:nth-child(even) { background: #f7f9fc; }
+.srow:last-child { border-bottom: none; }
+.sk  { color: var(--text-sec); flex-shrink: 0; margin-right: 10px; font-weight: 500; }
+.sv2 { color: var(--text-main); font-weight: 700; text-align: right; word-break: break-word; max-width: 65%; }
+
+/* ════════════════════════════════════════
+   REGRA 5: FOOTER DO FORMULÁRIO
+   Botão "Próxima Etapa" fica fixo no rodapé da página
+════════════════════════════════════════ */
+.form-footer {
+  position: fixed;
+  bottom: 0;
+  /* Alinhado com o conteúdo principal (após a sidebar) */
+  left: 220px;
+  right: 0;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 99;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.07);
+}
+.form-footer-info {
+  font-size: 11px; color: var(--text-sec); font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+}
+.form-footer-actions { display: flex; gap: 10px; align-items: center; }
+.btn-footer-prev {
+  padding: 9px 18px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--text-sec);
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: .15s;
+}
+.btn-footer-prev:hover { border-color: var(--royal); color: var(--royal); }
+.btn-footer-prev:disabled { opacity: .35; cursor: not-allowed; }
+/* REGRA 5: O botão "Próxima Etapa" fica desabilitado na aba de Contrato
+   (aba 6), garantindo que o fluxo termine aí */
+.btn-footer-next {
+  padding: 9px 22px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--royal);
+  color: #fff;
+  font-size: 13px; font-weight: 900;
+  cursor: pointer; transition: .15s;
+  text-transform: uppercase; letter-spacing: .4px;
+  box-shadow: 0 4px 12px rgba(0,105,194,0.3);
+}
+.btn-footer-next:hover { background: #005ead; }
+.btn-footer-next:disabled { opacity: .35; cursor: not-allowed; background: #ccc; box-shadow: none; }
+
+/* Ajusta padding inferior do content para não ficar atrás do footer fixo */
+.content { padding-bottom: 80px; }
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+.toast-wrap { position: fixed; bottom: 70px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+.toast {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 10px 14px; font-size: 12px; color: var(--text-main);
+  display: flex; align-items: center; gap: 9px;
+  pointer-events: all; animation: tin .22s ease;
+  min-width: 230px; max-width: 330px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12); font-weight: 500;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid #ef4444; }
+.toast.info    { border-left: 3px solid var(--royal); }
+@keyframes tin  { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+.tout { animation: tout .22s ease forwards; }
+@keyframes tout { to { opacity: 0; transform: translateY(7px); } }
+
+/* ════════════════════════════════════════
+   MODAL / OVERLAY
+════════════════════════════════════════ */
+.ov {
+  position: fixed; inset: 0; background: rgba(10,37,64,0.6);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: .2s;
+}
+.ov.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: #fff; border-radius: var(--r);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  width: 560px; max-width: 90vw; max-height: 82vh; overflow-y: auto;
+  animation: mpop .22s ease;
+}
+.modal.wide { width: 640px; }
+@keyframes mpop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.mh {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--sidebar); border-radius: var(--r) var(--r) 0 0;
+}
+.mt { font-size: 14px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: .5px; }
+.mc {
+  background: rgba(255,255,255,0.1); border: none; cursor: pointer;
+  color: rgba(255,255,255,0.7); font-size: 16px; width: 28px; height: 28px;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: .15s;
+}
+.mc:hover { background: rgba(255,255,255,0.2); color: #fff; }
+.mb { padding: 18px 20px; }
+.mf {
+  padding: 13px 20px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.errl { display: flex; flex-direction: column; gap: 6px; }
+.ei {
+  background: var(--input-bg); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 8px 12px;
+  display: flex; align-items: flex-start; gap: 8px;
+}
+.ea {
+  font-size: 9px; background: #fff8e1; border: 1px solid #fde68a;
+  border-radius: 3px; padding: 2px 5px; color: #b45309;
+  font-weight: 900; white-space: nowrap; flex-shrink: 0; text-transform: uppercase;
+}
+.ec { font-size: 12px; color: var(--text-main); font-weight: 500; }
+
+/* Modal de sucesso */
+.succ-icon {
+  width: 68px; height: 68px;
+  background: #ecfdf5; border: 2px solid var(--green);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px; animation: pulse 2s ease infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(19,138,65,0.2)} 50%{box-shadow:0 0 0 10px transparent} }
+.succ-icon svg { width: 30px; height: 30px; stroke: var(--green); stroke-width: 2; fill: none; }
+.demo-banner {
+  background: #fff8e1; border: 1px solid #fde68a;
+  border-radius: var(--r-sm); padding: 8px 14px; font-size: 11px; color: #92400e;
+  display: inline-flex; align-items: center; gap: 7px; font-weight: 500;
+}
+
+/* ════════════════════════════════════════
+   TAB CONTENT
+════════════════════════════════════════ */
+.tab { display: none; }
+.tab.active { display: block; animation: fup .2s ease; }
+
+/* ════════════════════════════════════════
+   MISC
+════════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.note {
+  font-size: 11px; color: var(--text-sec);
+  padding: 8px 12px; background: #e8f0fb;
+  border-radius: var(--r-sm); border: 1px solid #b3cef0;
+  display: flex; align-items: flex-start; gap: 7px; font-weight: 500;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 9px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase;
+}
+.chip-info  { background: #dbeafe; color: var(--blue-in); border: 1px solid #93c5fd; }
+.chip-ok    { background: #dcfce7; color: var(--green);   border: 1px solid #86efac; }
+.chip-warn  { background: #fff8e1; color: #f59e0b;        border: 1px solid #fde68a; }
+.chip-purp  { background: #f5f3ff; color: #7c3aed;        border: 1px solid #c4b5fd; }
+.chip-danger{ background: #fee2e2; color: var(--alert-border); border: 1px solid #fca5a5; }
+.loading { display: none; align-items: center; gap: 7px; font-size: 11px; color: var(--text-sec); padding: 7px 0; font-weight: 500; }
+.loading.show { display: flex; }
+.spin { width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--royal); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dig-btn {
+  background: #e8f0fb; border: 1.5px solid #b3cef0;
+  color: var(--royal); padding: 9px 16px;
+  border-radius: var(--r-sm); cursor: pointer; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; gap: 7px; transition: .15s; margin-top: 12px;
+  text-transform: uppercase; letter-spacing: .4px;
+}
+.dig-btn:hover { background: #d1e4f7; }
+/* Botão de nova proposta desabilitado no Cenário C */
+.dig-btn:disabled {
+  opacity: .45; cursor: not-allowed;
+  background: #f0f0f0; border-color: #ccc; color: #999;
+}
+
+@media(max-width:720px){
+  .sidebar { display: none; }
+  .main { margin-left: 0; width: 100%; }
+  .status-bar { flex-wrap: wrap; }
+  .sb-cell { min-width: 50%; }
+  .form-footer { left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sl-brand">
+    <div class="sl-brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </div>
+    <div>
+      <div class="sl-brand-name">MB Finance</div>
+      <div class="sl-brand-sub">CRM Financeiro</div>
+    </div>
+  </div>
+
+  <div class="sl-prog">
+    <div class="sl-prog-row"><span>Conclusão</span><span id="sl-pct">0%</span></div>
+    <div class="sl-prog-bar"><div class="sl-prog-fill" id="sl-fill" style="width:0%"></div></div>
+  </div>
+
+  <nav class="sl-nav">
+    <div class="sl-sec">Etapas do Cadastro</div>
+    <div class="sl-item active" data-tab="0" onclick="goTab(0)"><div class="sl-num">1</div><span>Controle &amp; Origem</span></div>
+    <div class="sl-item" data-tab="1" onclick="goTab(1)"><div class="sl-num">2</div><span>Dados Pessoais</span></div>
+    <div class="sl-item" data-tab="2" onclick="goTab(2)"><div class="sl-num">3</div><span>Endereço &amp; Contatos</span></div>
+    <div class="sl-item" data-tab="3" onclick="goTab(3)"><div class="sl-num">4</div><span>Profissional &amp; Financeiro</span></div>
+    <div class="sl-item" data-tab="4" onclick="goTab(4)"><div class="sl-num">5</div><span>Crédito &amp; Referências</span></div>
+    <div class="sl-item" data-tab="5" onclick="goTab(5)"><div class="sl-num">6</div><span>Anexos &amp; Finalização</span></div>
+
+    <!-- REGRA 5: Botões de navegação na sidebar são secundários;
+         o botão principal foi movido para o footer fixo -->
+    <div class="sl-nav-acts">
+      <button class="bn" id="btn-prev-sl" onclick="prevTab()" disabled>← Voltar</button>
+      <button class="bn next" id="btn-next-sl" onclick="nextTab()">Próximo →</button>
+    </div>
+  </nav>
+
+  <div class="sl-bottom">
+    <div class="sl-audit">
+      <strong>🔍 Auditoria</strong>
+      <div class="sl-ai"><div class="sl-ad"></div><span id="aud-ip">IP: --</span></div>
+      <div class="sl-ai"><div class="sl-ad"></div><span id="aud-dt">--</span></div>
+      <div class="sl-ai"><div class="sl-ad"></div><span id="aud-br">--</span></div>
+    </div>
+    <button class="sl-btn" onclick="saveLocal()">💾 Salvar Rascunho</button>
+    <button class="sl-btn" onclick="resetForm()">↺ Nova Ficha</button>
+    <div class="powered">Powered by <span>MB FINANCE</span></div>
+  </div>
+</aside>
+
+<!-- ════════════════════════════════════════
+     MAIN
+════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="h-search">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input type="text" placeholder="Buscar clientes, leads, operações...">
+    </div>
+    <div class="h-right">
+      <div class="h-notif">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="#fff" stroke-width="1.5" fill="none"/></svg>
+        <div class="h-notif-dot"></div>
+      </div>
+      <div class="h-user">
+        <div class="h-avatar" id="h-av">OP</div>
+        <span class="h-user-name" id="h-name">Operador</span>
+        <svg class="h-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- SMART STATUS BAR -->
+  <div class="status-bar">
+    <div class="sb-cell">
+      <div class="sb-lbl">Protocolo / ID</div>
+      <div class="sb-val green" id="sh-id">Gerando...</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-lbl">Data do Cadastro</div>
+      <div class="sb-val" id="sh-dt">--</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-lbl">Funcionário Responsável</div>
+      <div class="sb-val blue" id="sh-func">—</div>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-lbl">Status</div>
+      <span class="sb-badge sb-pend" id="sh-status">● Pendente</span>
+    </div>
+    <div class="sb-cell">
+      <div class="sb-lbl">Conclusão</div>
+      <div class="sb-prog">
+        <div class="sb-bar"><div class="sb-fill" id="sh-fill" style="width:0%"></div></div>
+        <div class="sb-pct" id="sh-pct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS TABS -->
+  <div class="prog-wrap">
+    <div class="prog-tabs">
+      <div class="ptab active" data-tab="0" onclick="goTab(0)"><span class="pt-ic">🗂️</span>Controle</div>
+      <div class="ptab" data-tab="1" onclick="goTab(1)"><span class="pt-ic">👤</span>Pessoal</div>
+      <div class="ptab" data-tab="2" onclick="goTab(2)"><span class="pt-ic">📍</span>Endereço</div>
+      <div class="ptab" data-tab="3" onclick="goTab(3)"><span class="pt-ic">💼</span>Profissional</div>
+      <div class="ptab" data-tab="4" onclick="goTab(4)"><span class="pt-ic">🤝</span>Crédito</div>
+      <div class="ptab" data-tab="5" onclick="goTab(5)"><span class="pt-ic">📎</span>Finalizar</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PAGE TITLE -->
+    <div class="page-title-row">
+      <div>
+        <div class="page-title">Ficha de <span>Cadastro</span></div>
+        <div class="page-sub">Preencha todas as abas para concluir o cadastro do cliente</div>
+      </div>
+      <!-- REGRA 5: Apenas "Salvar Rascunho" no topo.
+           "Próxima Etapa" foi movido para o footer fixo abaixo. -->
+      <div class="pt-actions">
+        <button class="bn" style="padding:8px 16px;border-color:var(--border);color:var(--text-sec);background:#fff;border-radius:var(--r-sm)" onclick="saveLocal()">💾 Salvar Rascunho</button>
+      </div>
+    </div>
+
+    <!-- ══ ABA 1 — CONTROLE ══ -->
+    <div class="tab active" id="tab-0">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">🗂️</span>Controle Operacional &amp; Origem</div>
+        <div class="sec-desc">Protocolo automático, responsável pelo atendimento e canal de entrada do cliente</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Identificação Interna <div class="ctl"></div></div>
+        <div class="fg fg3">
+          <div class="field">
+            <label>ID / Protocolo</label>
+            <input type="text" id="id_cliente" readonly>
+          </div>
+          <div class="field">
+            <label>Data &amp; Hora do Cadastro</label>
+            <input type="text" id="data_cadastro" readonly>
+          </div>
+          <div class="field">
+            <label>Funcionário / Vendedor Responsável <span class="req">*</span></label>
+            <input type="text" id="funcionario" placeholder="Nome completo do operador" oninput="updFunc(this.value)">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Contexto de Entrada <div class="ctl"></div></div>
+        <div class="fg fg3" style="margin-bottom:12px">
+          <div class="field">
+            <label>Cliente Novo?</label>
+            <div class="tgroup">
+              <button class="tbtn active" onclick="setTog(this,'cliente_novo','Sim')">Sim</button>
+              <button class="tbtn" onclick="setTog(this,'cliente_novo','Não')">Não</button>
+            </div>
+            <input type="hidden" id="cliente_novo" value="Sim">
+          </div>
+          <div class="field">
+            <label>Indicado por alguém?</label>
+            <div class="tgroup">
+              <button class="tbtn active" onclick="setTog(this,'indicado','Sim');openC('ind-b')">Sim</button>
+              <button class="tbtn" onclick="setTog(this,'indicado','Não');closeC('ind-b')">Não</button>
+            </div>
+            <input type="hidden" id="indicado" value="Sim">
+          </div>
+          <div class="field">
+            <label>Origem do Lead <span class="req">*</span></label>
+            <select id="origem_lead">
+              <option value="">Selecione...</option>
+              <option>Site</option><option>Instagram</option><option>Facebook</option>
+              <option>LinkedIn</option><option>WhatsApp</option><option>TikTok</option>
+              <option>Google</option><option>Indicação Direta</option><option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="cblock open" id="ind-b">
+          <div class="fg fg2">
+            <div class="field">
+              <label>Nome do Indicador</label>
+              <input type="text" id="nome_indicador" placeholder="Nome completo">
+            </div>
+            <div class="field">
+              <label>Telefone do Indicador</label>
+              <input type="text" id="tel_indicador" placeholder="(00) 00000-0000" oninput="mTel(this)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ABA 2 — DADOS PESSOAIS ══ -->
+    <div class="tab" id="tab-1">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">👤</span>Dados Pessoais</div>
+        <div class="sec-desc">Identificação civil completa do cliente</div>
+      </div>
+
+      <!-- ════════════════════════════════════════
+           REGRA 1: CARD DE FEEDBACK DINÂMICO
+           Aparece após Nome + Data de Nascimento + CPF preenchidos.
+           Mostra: nome, idade calculada, status do cliente (Cenários A-D).
+      ════════════════════════════════════════ -->
+      <div id="cliente-feedback-card">
+        <!-- Preenchido dinamicamente pelo JS: checkClienteStatus() -->
+      </div>
+
+      <div class="card">
+        <div class="card-title">Identificação <div class="ctl"></div></div>
+        <div class="fg fg2" style="margin-bottom:12px">
+          <div class="field">
+            <label>Nome Completo <span class="req">*</span></label>
+            <!-- onblur dispara checkClienteStatus() para atualizar o card de feedback -->
+            <input type="text" id="nome" placeholder="Nome completo do cliente"
+              oninput="vNE(this)" onblur="vNE(this); checkClienteStatus()">
+            <span class="fmsg">Campo obrigatório</span>
+          </div>
+          <div class="field">
+            <label>CPF <span class="req">*</span></label>
+            <!-- onblur dispara checkBureau() E checkClienteStatus() -->
+            <input type="text" id="cpf" placeholder="000.000.000-00"
+              oninput="mCPF(this)" onblur="vCPF(this); checkBureau(); checkClienteStatus()">
+            <span class="fmsg">CPF inválido</span>
+            <span class="fmsg ok">CPF válido ✓</span>
+          </div>
+        </div>
+
+        <div class="loading" id="bload"><div class="spin"></div>Consultando bureau de crédito (simulação)...</div>
+        <div class="score-panel" id="spanel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <span style="font-size:10px;font-weight:900;color:var(--text-sec);text-transform:uppercase;letter-spacing:.6px">📊 Análise Bureau — Simulada</span>
+            <span class="chip chip-warn">⚠ Demonstrativo</span>
+          </div>
+          <div class="sg">
+            <div class="si"><div class="sv g" id="sc-s">740</div><div class="sbar"><div class="sfill g" id="sc-b" style="width:74%"></div></div><div class="slbl">Score Serasa</div></div>
+            <div class="si"><div class="sv g" id="sc-r">0</div><div class="sbar"><div class="sfill g" style="width:100%"></div></div><div class="slbl">Restrições</div></div>
+            <div class="si"><div class="sv g" id="sc-p">0</div><div class="sbar"><div class="sfill g" style="width:100%"></div></div><div class="slbl">Protestos</div></div>
+            <div class="si"><div class="sv m" id="sc-n">2</div><div class="sbar"><div class="sfill m" style="width:30%"></div></div><div class="slbl">Negativações</div></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="fg fg3">
+          <div class="field">
+            <label>RG <span class="req">*</span></label>
+            <input type="text" id="rg" placeholder="00.000.000-0" oninput="mRG(this)">
+          </div>
+          <div class="field">
+            <label>Data de Emissão</label>
+            <input type="text" id="rg_emissao" placeholder="DD/MM/AAAA" oninput="mDate(this)" maxlength="10">
+          </div>
+          <div class="field">
+            <label>Órgão Emissor</label>
+            <input type="text" id="orgao_emissor" placeholder="SSP/RJ" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label>Data de Nascimento <span class="req">*</span></label>
+            <!-- onblur também dispara checkClienteStatus() para calcular a idade -->
+            <input type="text" id="nascimento" placeholder="DD/MM/AAAA"
+              oninput="mDate(this)" maxlength="10" onblur="checkClienteStatus()">
+          </div>
+          <div class="field">
+            <label>Nome da Mãe <span class="req">*</span></label>
+            <input type="text" id="nome_mae" placeholder="Nome completo da mãe">
+          </div>
+          <div class="field">
+            <label>Nome do Pai</label>
+            <input type="text" id="nome_pai" placeholder="Nome completo do pai">
+          </div>
+          <div class="field">
+            <label>Estado Civil <span class="req">*</span></label>
+            <select id="estado_civil" onchange="handleEC(this)">
+              <option value="">Selecione...</option>
+              <option>Solteiro(a)</option><option>Casado(a)</option>
+              <option>Divorciado(a)</option><option>Viúvo(a)</option>
+              <option>União Estável</option><option>Separado(a)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nome do Cônjuge</label>
+            <input type="text" id="nome_conjuge" placeholder="Nome do cônjuge">
+          </div>
+        </div>
+      </div>
+
+      <!-- PPE -->
+      <div class="card">
+        <div class="card-title">Pessoa Politicamente Exposta (PPE) <div class="ctl"></div><span class="chip chip-purp">KYC / COAF</span></div>
+        <div class="field" style="margin-bottom:10px">
+          <label>O cliente é Pessoa Politicamente Exposta? <span class="req">*</span></label>
+          <div class="tgroup" style="max-width:190px">
+            <button class="tbtn" onclick="setTog(this,'ppe','Sim');openC('ppe-b')">Sim</button>
+            <button class="tbtn active" onclick="setTog(this,'ppe','Não');closeC('ppe-b')">Não</button>
+          </div>
+          <input type="hidden" id="ppe" value="Não">
+        </div>
+        <div class="cblock" id="ppe-b">
+          <div class="note" style="margin-bottom:10px">
+            <span>⚠️</span>
+            <span>Exigência das normas BACEN/COAF e política KYC. Selecione todos os cargos ou vínculos aplicáveis ao cliente.</span>
+          </div>
+          <div class="ppe-grid">
+            <div class="ppeitem" onclick="togPPE(this,'Prefeito')"><div class="ppecb"></div>Prefeito</div>
+            <div class="ppeitem" onclick="togPPE(this,'Vereador')"><div class="ppecb"></div>Vereador</div>
+            <div class="ppeitem" onclick="togPPE(this,'Deputado')"><div class="ppecb"></div>Deputado</div>
+            <div class="ppeitem" onclick="togPPE(this,'Senador')"><div class="ppecb"></div>Senador</div>
+            <div class="ppeitem" onclick="togPPE(this,'Juiz')"><div class="ppecb"></div>Juiz</div>
+            <div class="ppeitem" onclick="togPPE(this,'Promotor')"><div class="ppecb"></div>Promotor</div>
+            <div class="ppeitem" onclick="togPPE(this,'Ministro')"><div class="ppecb"></div>Ministro</div>
+            <div class="ppeitem" onclick="togPPE(this,'Presidente de Estatal')"><div class="ppecb"></div>Presidente de Estatal</div>
+            <div class="ppeitem" onclick="togPPE(this,'Militar de Alta Patente')"><div class="ppecb"></div>Militar de Alta Patente</div>
+            <div class="ppeitem" onclick="togPPE(this,'Familiar Próximo de PPE')"><div class="ppecb"></div>Familiar Próximo de PPE</div>
+            <div class="ppeitem" onclick="togPPE(this,'Relac. Direto com PPE')"><div class="ppecb"></div>Relac. Direto com PPE</div>
+            <div class="ppeitem" onclick="togPPE(this,'__outro__');togBlock('ppe-outro',true)"><div class="ppecb"></div>Outro Cargo Relevante</div>
+          </div>
+          <div id="ppe-outro" style="display:none;margin-top:10px">
+            <div class="field">
+              <label>Descreva o cargo / função pública</label>
+              <input type="text" id="ppe_outro_desc" placeholder="Descreva o cargo ou vínculo público relevante...">
+            </div>
+          </div>
+          <input type="hidden" id="ppe_cargos" value="">
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ABA 3 — ENDEREÇO ══ -->
+    <div class="tab" id="tab-2">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">📍</span>Endereço &amp; Contatos</div>
+        <div class="sec-desc">Localização residencial e formas de contato</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Endereço Residencial <div class="ctl"></div></div>
+        <div class="fg fgcep" style="margin-bottom:12px">
+          <div class="field">
+            <label>CEP <span class="req">*</span></label>
+            <input type="text" id="cep" placeholder="00000-000" oninput="mCEP(this)" onblur="buscaCEP()" maxlength="9">
+            <span class="fmsg">CEP inválido</span>
+          </div>
+          <div class="field">
+            <label>UF</label>
+            <input type="text" id="uf" placeholder="RJ" maxlength="2" style="text-transform:uppercase">
+          </div>
+          <div class="field">
+            <label>Cidade <span class="req">*</span></label>
+            <input type="text" id="cidade" placeholder="Cidade">
+          </div>
+          <div class="field">
+            <label>Bairro <span class="req">*</span></label>
+            <input type="text" id="bairro" placeholder="Bairro">
+          </div>
+        </div>
+        <div class="loading" id="cep-load"><div class="spin"></div>Buscando endereço via ViaCEP...</div>
+        <div class="fg fg21" style="margin-bottom:12px">
+          <div class="field">
+            <label>Endereço <span class="req">*</span></label>
+            <input type="text" id="endereco" placeholder="Rua, Avenida, Travessa...">
+          </div>
+          <div class="field">
+            <label>Número</label>
+            <input type="text" id="numero" placeholder="Nº / S/N">
+          </div>
+        </div>
+        <div class="fg fg4">
+          <div class="field">
+            <label>Complemento</label>
+            <input type="text" id="complemento" placeholder="Apto, Bloco, Casa...">
+          </div>
+          <div class="field">
+            <label>Ponto de Referência</label>
+            <input type="text" id="ponto_ref" placeholder="Próximo a...">
+          </div>
+          <div class="field">
+            <label>Tempo de Residência</label>
+            <input type="text" id="tempo_res" placeholder="Ex: 3 anos">
+          </div>
+          <div class="field">
+            <label>Tipo de Residência <span class="req">*</span></label>
+            <select id="tipo_res">
+              <option value="">Selecione...</option>
+              <option>Própria</option><option>Alugada</option>
+              <option>Com Parentes</option><option>Funcional</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Contatos <div class="ctl"></div></div>
+        <div class="fg fg4">
+          <div class="field">
+            <label>Tel. Residencial</label>
+            <input type="text" id="tel_res" placeholder="(00) 0000-0000" oninput="mTel(this)">
+          </div>
+          <div class="field">
+            <label>Celular <span class="req">*</span></label>
+            <input type="text" id="celular" placeholder="(00) 00000-0000" oninput="mTel(this)" onblur="vTel(this)">
+            <span class="fmsg">Celular inválido</span>
+          </div>
+          <div class="field">
+            <label>WhatsApp</label>
+            <input type="text" id="whatsapp" placeholder="(00) 00000-0000" oninput="mTel(this)">
+          </div>
+          <div class="field">
+            <label>E-mail <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="cliente@email.com" onblur="vEmail(this)">
+            <span class="fmsg">E-mail inválido</span>
+            <span class="fmsg ok">E-mail válido ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ABA 4 — PROFISSIONAL & FINANCEIRO ══ -->
+    <div class="tab" id="tab-3">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">💼</span>Profissional &amp; Financeiro</div>
+        <div class="sec-desc">Selecione o perfil profissional — os campos ajustam automaticamente</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Perfil Profissional <div class="ctl"></div></div>
+        <div class="field">
+          <label>Tipo de Vínculo Empregatício <span class="req">*</span></label>
+          <div class="rgroup">
+            <label class="rpill" onclick="selProf(this,'CLT')"><input type="radio" name="prof"><div class="rdot"></div>CLT</label>
+            <label class="rpill" onclick="selProf(this,'MEI')"><input type="radio" name="prof"><div class="rdot"></div>MEI</label>
+            <label class="rpill" onclick="selProf(this,'Autônomo')"><input type="radio" name="prof"><div class="rdot"></div>Autônomo</label>
+            <label class="rpill" onclick="selProf(this,'Empresário')"><input type="radio" name="prof"><div class="rdot"></div>Empresário</label>
+            <label class="rpill" onclick="selProf(this,'Aposentado')"><input type="radio" name="prof"><div class="rdot"></div>Aposentado</label>
+            <label class="rpill" onclick="selProf(this,'Pensionista')"><input type="radio" name="prof"><div class="rdot"></div>Pensionista</label>
+            <label class="rpill" onclick="selProf(this,'Servidor Público')"><input type="radio" name="prof"><div class="rdot"></div>Servidor Público</label>
+            <label class="rpill" onclick="selProf(this,'Desempregado')"><input type="radio" name="prof"><div class="rdot"></div>Desempregado</label>
+          </div>
+          <input type="hidden" id="prof_tipo" value="">
+        </div>
+
+        <!-- ════════════════════════════════════════
+             REGRA 2: BLOCO CONDICIONAL — APOSENTADO/PENSIONISTA
+             Exibido SOMENTE quando prof_tipo = 'Aposentado' ou 'Pensionista'
+        ════════════════════════════════════════ -->
+        <div class="cblock" id="b-apos-orgao" style="margin-top:12px">
+          <div class="field">
+            <label>Órgão / Vínculo da Aposentadoria ou Pensão <span class="req">*</span></label>
+            <!-- Dropdown exclusivo para Aposentado/Pensionista -->
+            <select id="apos_orgao" onchange="handleAposOrgao(this)">
+              <option value="">Selecione o órgão...</option>
+              <option value="Marinha">Marinha</option>
+              <option value="Exército">Exército</option>
+              <option value="Aeronáutica">Aeronáutica</option>
+              <option value="INSS - Idade">INSS — Aposentadoria por Idade</option>
+              <option value="INSS - Tempo de Contribuição">INSS — Aposentadoria por Tempo de Contribuição</option>
+              <option value="Servidor Público Federal">Servidor Público Federal</option>
+              <option value="Servidor Público Estadual/Municipal">Servidor Público Estadual / Municipal</option>
+              <!-- "Outro" aciona um campo de texto livre abaixo -->
+              <option value="Outro">Outro</option>
+            </select>
+            <div class="field-hint">Selecione o órgão/entidade pagadora do benefício</div>
+          </div>
+
+          <!-- Sub-bloco condicional: exibido SOMENTE quando "Outro" é selecionado no dropdown acima -->
+          <div class="cblock" id="b-apos-outro" style="margin-top:8px">
+            <div class="field">
+              <!-- Campo obrigatório de texto livre quando "Outro" é escolhido -->
+              <label>Especifique o tipo de vínculo <span class="req">*</span></label>
+              <input type="text" id="apos_orgao_outro"
+                placeholder="Descreva o tipo de vínculo previdenciário ou benefício...">
+              <div class="field-hint">Campo obrigatório — descreva o vínculo com clareza</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLT -->
+      <div class="cblock" id="b-clt">
+        <div class="card">
+          <div class="card-title">Dados CLT <div class="ctl"></div><span class="chip chip-info">Carteira Assinada</span></div>
+          <div class="fg fg3">
+            <div class="field"><label>Empresa <span class="req">*</span></label><input type="text" id="empresa" placeholder="Nome da empresa"></div>
+            <div class="field"><label>Cargo</label><input type="text" id="cargo" placeholder="Cargo / Função"></div>
+            <div class="field"><label>Seção / Setor</label><input type="text" id="secao" placeholder="Departamento"></div>
+            <div class="field"><label>Matrícula</label><input type="text" id="matricula" placeholder="Nº de matrícula"></div>
+            <div class="field"><label>Data de Admissão</label><input type="text" id="data_admissao" placeholder="DD/MM/AAAA" oninput="mDate(this)" maxlength="10"></div>
+            <div class="field"><label>Tel. Comercial</label><input type="text" id="tel_clt" placeholder="(00) 0000-0000" oninput="mTel(this)"></div>
+            <div class="field s3"><label>Endereço Comercial</label><input type="text" id="end_empresa" placeholder="Endereço completo da empresa"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEI / Empresário -->
+      <div class="cblock" id="b-mei">
+        <div class="card">
+          <div class="card-title">Dados MEI / Empresa <div class="ctl"></div><span class="chip chip-ok">CNPJ</span></div>
+          <div class="fg fg3">
+            <div class="field"><label>Razão Social <span class="req">*</span></label><input type="text" id="razao_social" placeholder="Razão social"></div>
+            <div class="field"><label>CNPJ <span class="req">*</span></label><input type="text" id="cnpj" placeholder="00.000.000/0000-00" oninput="mCNPJ(this)" onblur="vCNPJ(this)"><span class="fmsg">CNPJ inválido</span><span class="fmsg ok">CNPJ válido ✓</span></div>
+            <div class="field"><label>Tipo de Atividade</label><input type="text" id="atividade" placeholder="Ramo / Segmento"></div>
+            <div class="field"><label>Faturamento Médio Mensal</label><input type="text" id="fat_mei" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+            <div class="field"><label>Tempo de Empresa</label><input type="text" id="tempo_empresa" placeholder="Ex: 2 anos"></div>
+            <div class="field"><label>Tel. Comercial</label><input type="text" id="tel_mei" placeholder="(00) 00000-0000" oninput="mTel(this)"></div>
+            <div class="field"><label>End. Comercial</label><input type="text" id="end_mei" placeholder="Endereço do negócio"></div>
+            <div class="field"><label>Bairro</label><input type="text" id="bairro_mei" placeholder="Bairro"></div>
+            <div class="field"><label>Cidade</label><input type="text" id="cidade_mei" placeholder="Cidade"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTÔNOMO -->
+      <div class="cblock" id="b-aut">
+        <div class="card">
+          <div class="card-title">Dados Autônomo <div class="ctl"></div></div>
+          <div class="fg fg3">
+            <div class="field"><label>Profissão <span class="req">*</span></label><input type="text" id="profissao" placeholder="Profissão / Ofício"></div>
+            <div class="field"><label>Renda Média Mensal</label><input type="text" id="renda_aut" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+            <div class="field"><label>Tempo de Atividade</label><input type="text" id="tempo_aut" placeholder="Ex: 5 anos"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVIDOR PÚBLICO -->
+      <div class="cblock" id="b-serv">
+        <div class="card">
+          <div class="card-title">Dados Servidor Público <div class="ctl"></div></div>
+          <div class="fg fg3">
+            <div class="field"><label>Órgão / Entidade <span class="req">*</span></label><input type="text" id="orgao_serv" placeholder="Ex: Prefeitura, TCU, INSS"></div>
+            <div class="field"><label>Cargo</label><input type="text" id="cargo_serv" placeholder="Cargo público"></div>
+            <div class="field"><label>Matrícula Funcional</label><input type="text" id="mat_serv" placeholder="Matrícula"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RENDA -->
+      <div class="card">
+        <div class="card-title">Renda &amp; Patrimônio <div class="ctl"></div></div>
+        <div class="fg fg3">
+          <div class="field">
+            <label>Renda Bruta</label>
+            <input type="text" id="salario_bruto" placeholder="R$ 0,00" oninput="mMoney(this)">
+          </div>
+          <div class="field">
+            <label>Renda Líquida <span class="req">*</span></label>
+            <input type="text" id="salario_liquido" placeholder="R$ 0,00" oninput="mMoney(this)">
+          </div>
+          <div class="field">
+            <label>Comprometimento de Renda</label>
+            <input type="text" id="comprometimento" placeholder="R$ 0,00" oninput="mMoney(this)">
+          </div>
+        </div>
+
+        <!-- OUTRAS RENDAS -->
+        <div style="margin-top:12px">
+          <div class="field">
+            <label>Possui Outras Rendas / Renda Complementar?</label>
+            <div class="tgroup" style="max-width:180px">
+              <button class="tbtn" onclick="setTog(this,'outras_rendas','Sim');openC('out-r')">Sim</button>
+              <button class="tbtn active" onclick="setTog(this,'outras_rendas','Não');closeC('out-r')">Não</button>
+            </div>
+            <input type="hidden" id="outras_rendas" value="Não">
+          </div>
+          <div class="cblock" id="out-r" style="margin-top:10px">
+            <div class="fg fg2">
+              <div class="field">
+                <label>Descrição da Renda Complementar</label>
+                <input type="text" id="outras_rendas_desc" placeholder="Ex: Aluguel, Freelance, Pensão...">
+              </div>
+              <div class="field">
+                <label>Valor Mensal</label>
+                <input type="text" id="outras_rendas_valor" placeholder="R$ 0,00" oninput="mMoney(this)">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             REGRA 4: DATA DE RECEBIMENTO — SOMENTE DATEPICKER VISUAL
+             O select "Dia Fixo de Pagamento" foi REMOVIDO.
+             O usuário clica diretamente no número do calendário.
+        ════════════════════════════════════════ -->
+        <div class="payment-date-card">
+          <div class="payment-date-lbl">
+            <svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            📅 Data de Recebimento do Salário / Pagamento
+          </div>
+
+          <!-- Mantém apenas Frequência e Banco — o dia é selecionado na grade abaixo -->
+          <div class="fg fg2">
+            <div class="field">
+              <label>Frequência de Pagamento <span class="req">*</span></label>
+              <select id="freq_pagamento">
+                <option value="">Selecione...</option>
+                <option>Mensal</option>
+                <option>Quinzenal</option>
+                <option>Semanal</option>
+                <option>Por Demanda</option>
+                <option>Aposentadoria / Benefício</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Banco de Crédito do Pagamento</label>
+              <select id="banco_pagamento">
+                <option value="">Selecione...</option>
+                <option>Banco do Brasil</option><option>Caixa Econômica</option>
+                <option>Itaú</option><option>Bradesco</option><option>Santander</option>
+                <option>Nubank</option><option>Inter</option><option>C6 Bank</option>
+                <option>Sicoob</option><option>Sicredi</option><option>Outro</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- CALENDÁRIO NATIVO: grade de dias clicáveis (substitui o select antigo) -->
+          <div style="margin-top:14px">
+            <div style="font-size:10px;font-weight:900;color:var(--royal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">
+              Clique no dia de recebimento:
+            </div>
+            <div class="field-hint" style="margin-bottom:8px">Selecione diretamente o dia do mês em que o cliente recebe o pagamento</div>
+            <!-- Grade de botões: dias 1–28 + "Último" -->
+            <div class="payment-day-grid" id="pd-grid"></div>
+            <!-- Campo hidden que armazena o valor para validação/submissão -->
+            <input type="hidden" id="dia_pagamento" value="">
+            <!-- Exibe o dia selecionado -->
+            <div class="pd-selected-display" id="pd-selected-display"></div>
+          </div>
+
+          <div style="margin-top:10px">
+            <div class="field">
+              <label>Observação sobre Pagamento</label>
+              <input type="text" id="obs_pagamento" placeholder="Ex: Cai dia 5 mas pode ser dia 6 em feriados...">
+            </div>
+          </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             REGRA 3: DADOS PATRIMONIAIS — "Possui Bens?"
+             Agora é um select Sim/Não que revela um bloco de detalhamento.
+        ════════════════════════════════════════ -->
+        <div style="margin-top:12px">
+          <div class="field">
+            <label>Possui Bens? <span class="req">*</span></label>
+            <!-- Select Sim/Não substitui os radio pills, conforme especificação da Regra 3 -->
+            <select id="possui_bens" onchange="handleBens(this)">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim — possuo bens patrimoniais</option>
+              <option value="Não">Não — não possuo bens</option>
+            </select>
+            <input type="hidden" id="bens" value="">
+          </div>
+
+          <!-- Bloco expandido de detalhamento de bens — visível apenas quando "Sim" -->
+          <div class="cblock" id="b-bens-detalhe">
+            <div class="bens-textarea-wrap" style="margin-top:8px">
+              <div class="field">
+                <label>Descreva o Bem Patrimonial <span class="req">*</span></label>
+                <!-- Placeholders explicativos conforme Regra 3 -->
+                <textarea id="bens_descricao"
+                  placeholder="Descreva os bens com detalhes. Exemplos:&#10;• Veículo: Marca, Modelo, Ano e Valor aproximado segundo a tabela FIPE (ex: Fiat Uno 2018 — R$ 28.000 tabela FIPE)&#10;• Imóvel: Tipo (casa/apartamento/terreno), Localização e Valor Estimado (ex: Apartamento 2 quartos — Rua das Flores, Niterói/RJ — valor estimado R$ 250.000)"
+                  rows="5" oninput="cntBens(this)" maxlength="1000"></textarea>
+                <span class="bens-char-cnt"><span id="bens-cnt">0</span>/1000</span>
+              </div>
+            </div>
+            <div class="note" style="margin-top:6px">
+              <span>💡</span>
+              <span>Para imóveis, informe: tipo, localização completa e valor estimado. Para veículos, informe: marca, modelo, ano e valor segundo a tabela FIPE.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANCÁRIO -->
+      <div class="card">
+        <div class="card-title">Dados Bancários <div class="ctl"></div></div>
+
+        <div class="pix-card">
+          <div class="pix-lbl">⚡ Preferência de Recebimento do Empréstimo</div>
+          <div class="fg fg2">
+            <div class="field">
+              <label>Como deseja receber? <span class="req">*</span></label>
+              <div class="rgroup">
+                <label class="rpill" onclick="selR(this,'forma_receb','Depósito Bancário');closeC('pix-key-b')"><input type="radio" name="receb"><div class="rdot"></div>🏦 Depósito Bancário</label>
+                <label class="rpill" onclick="selR(this,'forma_receb','Pix');openC('pix-key-b')"><input type="radio" name="receb"><div class="rdot"></div>⚡ Pix</label>
+              </div>
+              <input type="hidden" id="forma_receb" value="">
+            </div>
+            <div class="cblock" id="pix-key-b">
+              <div class="field" style="margin-top:4px">
+                <label>Chave Pix</label>
+                <input type="text" id="chave_pix" placeholder="CPF, e-mail, telefone ou chave aleatória">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bsec" style="margin-top:12px">
+          <div class="blbl"><div class="bnum">1</div>Banco Principal</div>
+          <div class="fg fg4">
+            <div class="field"><label>Banco</label>
+              <select id="banco1">
+                <option value="">Selecione...</option>
+                <option>Banco do Brasil</option><option>Caixa Econômica</option><option>Itaú</option>
+                <option>Bradesco</option><option>Santander</option><option>Nubank</option>
+                <option>Inter</option><option>C6 Bank</option><option>Sicoob</option>
+                <option>Sicredi</option><option>BTG Pactual</option><option>Outro</option>
+              </select>
+            </div>
+            <div class="field"><label>Agência</label><input type="text" id="agencia1" placeholder="0000"></div>
+            <div class="field"><label>Conta</label><input type="text" id="conta1" placeholder="00000-0"></div>
+            <div class="field"><label>Tipo</label>
+              <select id="tipo_conta1">
+                <option value="">Selecione...</option>
+                <option>Corrente</option><option>Poupança</option><option>Pagamento</option><option>Salário</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bsec">
+          <div class="blbl"><div class="bnum">2</div>Banco Secundário (opcional)</div>
+          <div class="fg fg4">
+            <div class="field"><label>Banco</label>
+              <select id="banco2">
+                <option value="">Nenhum</option>
+                <option>Banco do Brasil</option><option>Caixa Econômica</option><option>Itaú</option>
+                <option>Bradesco</option><option>Santander</option><option>Nubank</option>
+                <option>Inter</option><option>C6 Bank</option><option>Sicoob</option>
+                <option>Sicredi</option><option>BTG Pactual</option><option>Outro</option>
+              </select>
+            </div>
+            <div class="field"><label>Agência</label><input type="text" id="agencia2" placeholder="0000"></div>
+            <div class="field"><label>Conta</label><input type="text" id="conta2" placeholder="00000-0"></div>
+            <div class="field"><label>Tipo</label>
+              <select id="tipo_conta2">
+                <option value="">Selecione...</option>
+                <option>Corrente</option><option>Poupança</option><option>Pagamento</option><option>Salário</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ABA 5 — CRÉDITO & REFERÊNCIAS ══ -->
+    <div class="tab" id="tab-4">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">🤝</span>Crédito &amp; Referências</div>
+        <div class="sec-desc">Dados da operação, finalidade do crédito e 3 referências pessoais obrigatórias</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dados da Operação <div class="ctl"></div></div>
+        <div class="fg fg3">
+          <div class="field"><label>Valor Solicitado <span class="req">*</span></label><input type="text" id="valor_solicitado" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+          <div class="field"><label>Vencimento 1ª Parcela <span class="req">*</span></label><input type="text" id="vencimento" placeholder="DD/MM/AAAA" oninput="mDate(this)" maxlength="10"></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="field">
+            <label>Finalidade do Empréstimo <span class="req">*</span></label>
+            <div class="rgroup">
+              <label class="rpill" onclick="selR(this,'finalidade','Capital de Giro');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Capital de Giro</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Pagar Dívidas');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Pagar Dívidas</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Reforma');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Reforma</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Compra de Equipamentos');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Compra Equipamentos</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Investimento no Negócio');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Investimento Negócio</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Uso Pessoal');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Uso Pessoal</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Emergência');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Emergência</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Educação');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Educação</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Saúde');closeC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Saúde</label>
+              <label class="rpill" onclick="selR(this,'finalidade','Outro');openC('fin-outro')"><input type="radio" name="fin"><div class="rdot"></div>Outro</label>
+            </div>
+            <input type="hidden" id="finalidade" value="">
+          </div>
+          <div class="cblock" id="fin-outro" style="margin-top:8px">
+            <div class="field"><label>Descreva a finalidade</label><input type="text" id="finalidade_outro" placeholder="Descreva o uso pretendido do crédito..."></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Referências Pessoais — 3 Obrigatórias <div class="ctl"></div></div>
+        <div class="refcard">
+          <div class="rnum">1</div>
+          <div class="fg fg3">
+            <div class="field"><label>Nome e Sobrenome <span class="req">*</span></label><input type="text" id="ref1_nome" placeholder="Nome completo"></div>
+            <div class="field"><label>Afinidade / Parentesco <span class="req">*</span></label><input type="text" id="ref1_af" placeholder="Amigo, Cunhado, Vizinho..."></div>
+            <div class="field"><label>Telefone <span class="req">*</span></label><input type="text" id="ref1_tel" placeholder="(00) 00000-0000" oninput="mTel(this)"></div>
+          </div>
+        </div>
+        <div class="refcard">
+          <div class="rnum">2</div>
+          <div class="fg fg3">
+            <div class="field"><label>Nome e Sobrenome <span class="req">*</span></label><input type="text" id="ref2_nome" placeholder="Nome completo"></div>
+            <div class="field"><label>Afinidade / Parentesco <span class="req">*</span></label><input type="text" id="ref2_af" placeholder="Amigo, Cunhado, Vizinho..."></div>
+            <div class="field"><label>Telefone <span class="req">*</span></label><input type="text" id="ref2_tel" placeholder="(00) 00000-0000" oninput="mTel(this)"></div>
+          </div>
+        </div>
+        <div class="refcard">
+          <div class="rnum">3</div>
+          <div class="fg fg3">
+            <div class="field"><label>Nome e Sobrenome <span class="req">*</span></label><input type="text" id="ref3_nome" placeholder="Nome completo"></div>
+            <div class="field"><label>Afinidade / Parentesco <span class="req">*</span></label><input type="text" id="ref3_af" placeholder="Amigo, Cunhado, Vizinho..."></div>
+            <div class="field"><label>Telefone <span class="req">*</span></label><input type="text" id="ref3_tel" placeholder="(00) 00000-0000" oninput="mTel(this)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Autorização &amp; Observações <div class="ctl"></div></div>
+        <div class="field" style="margin-bottom:14px">
+          <label>Autorização SCR — Banco Central <span class="req">*</span></label>
+          <div class="chkrow" id="scr-row" onclick="togChk('scr-row','scr_aut')">
+            <input type="checkbox" id="scr_aut">
+            <div class="cbox"><svg viewBox="0 0 12 10"><polyline points="1,5 4.5,9 11,1"/></svg></div>
+            <div class="clbl">
+              <strong>Autorizo a consulta ao SCR do Banco Central do Brasil.</strong> O cliente/representante declara que autoriza a instituição a acessar as informações no Sistema de Informações de Crédito (SCR) do Banco Central, conforme Resolução CMN nº 4.571/2017 e Lei nº 13.709/2018 (LGPD).
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Observações Internas (OBS)</label>
+          <div class="obs-wrap">
+            <textarea id="obs" placeholder="Comportamento do cliente, pendências, informações complementares para análise de crédito..." oninput="cntObs(this)" maxlength="1000" rows="4"></textarea>
+            <span class="charcnt"><span id="obs-cnt">0</span>/1000</span>
+          </div>
+        </div>
+
+        <!-- REGRA 1: Botão de enviar contrato desabilitado no Cenário C (cliente com contrato vigente).
+             O atributo disabled é gerenciado pela função checkClienteStatus() -->
+        <button class="dig-btn" id="btn-enviar-contrato" onclick="simAssin()">
+          ✍️ Enviar Contrato Digital — WhatsApp / E-mail (Simulação)
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ ABA 6 — ANEXOS & FINALIZAÇÃO ══
+         REGRA 5: Esta aba é a ÚLTIMA etapa do fluxo.
+         O botão "Próxima Etapa" fica desabilitado quando o usuário chega aqui
+         (substituído por "Finalizar Cadastro"). -->
+    <div class="tab" id="tab-5">
+      <div class="sec-hd">
+        <div class="sec-title"><span class="sec-ic">📎</span>Anexos &amp; Finalização</div>
+        <div class="sec-desc">Documentos e revisão inteligente antes de concluir o cadastro</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Upload de Documentos <div class="ctl"></div></div>
+        <div class="note" style="margin-bottom:14px"><span>ℹ️</span><span>Formatos aceitos: JPG, PNG, PDF. Arraste ou clique para selecionar. Múltiplos arquivos por documento.</span></div>
+        <div class="fg fg2">
+          <div>
+            <div style="font-size:10px;color:var(--text-sec);margin-bottom:5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px">🪪 RG — Frente e Verso</div>
+            <div class="dz" id="dz-rg" ondragover="dzOver(event,'dz-rg')" ondragleave="dzLeave('dz-rg')" ondrop="dzDrop(event,'dz-rg','prv-rg')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="dzSel(this,'prv-rg')">
+              <div class="dz-icon">📄</div>
+              <div class="dz-txt"><strong>Arraste</strong> ou clique para selecionar</div>
+              <div class="dz-prev" id="prv-rg"></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text-sec);margin-bottom:5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px">🗂️ CPF</div>
+            <div class="dz" id="dz-cpf2" ondragover="dzOver(event,'dz-cpf2')" ondragleave="dzLeave('dz-cpf2')" ondrop="dzDrop(event,'dz-cpf2','prv-cpf')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="dzSel(this,'prv-cpf')">
+              <div class="dz-icon">📄</div>
+              <div class="dz-txt"><strong>Arraste</strong> ou clique para selecionar</div>
+              <div class="dz-prev" id="prv-cpf"></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text-sec);margin-bottom:5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px">💰 Comprovante de Renda</div>
+            <div class="dz" id="dz-ren" ondragover="dzOver(event,'dz-ren')" ondragleave="dzLeave('dz-ren')" ondrop="dzDrop(event,'dz-ren','prv-ren')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="dzSel(this,'prv-ren')">
+              <div class="dz-icon">📄</div>
+              <div class="dz-txt"><strong>Arraste</strong> ou clique para selecionar</div>
+              <div class="dz-prev" id="prv-ren"></div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--text-sec);margin-bottom:5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px">🏠 Comprovante de Residência</div>
+            <div class="dz" id="dz-res" ondragover="dzOver(event,'dz-res')" ondragleave="dzLeave('dz-res')" ondrop="dzDrop(event,'dz-res','prv-res')">
+              <input type="file" accept="image/*,.pdf" multiple onchange="dzSel(this,'prv-res')">
+              <div class="dz-icon">📄</div>
+              <div class="dz-txt"><strong>Arraste</strong> ou clique para selecionar</div>
+              <div class="dz-prev" id="prv-res"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESUMO INTELIGENTE -->
+      <div class="card">
+        <div class="card-title">Resumo Inteligente &amp; Checklist <div class="ctl"></div><span class="chip chip-warn" id="pct-badge">0% completo</span></div>
+        <div class="chklist" id="chklist"></div>
+        <div class="summ-card" style="margin-top:14px">
+          <div class="summ-head">Dados Preenchidos <span style="color:var(--green);font-weight:900" id="summ-pct">—</span></div>
+          <div class="summ-body" id="summ-body"></div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end">
+          <button onclick="finalizar()"
+            style="background:var(--royal);color:#fff;border:none;padding:12px 32px;border-radius:var(--r-sm);font-size:14px;font-weight:900;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;transition:.15s;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,105,194,0.3)"
+            onmouseover="this.style.background='#005ead'" onmouseout="this.style.background='var(--royal)'">
+            ✅ FINALIZAR CADASTRO
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ════════════════════════════════════════
+       REGRA 5: FOOTER FIXO COM "PRÓXIMA ETAPA"
+       Fica visível ao rolar a página, após todos os inputs.
+       O botão "Próximo" é desabilitado na última aba (tab-5).
+  ════════════════════════════════════════ -->
+  <div class="form-footer">
+    <div class="form-footer-info">
+      <span id="footer-tab-info">📋 Etapa 1 de 6 — Controle &amp; Origem</span>
+    </div>
+    <div class="form-footer-actions">
+      <button class="btn-footer-prev" id="btn-footer-prev" onclick="prevTab()" disabled>← Voltar</button>
+      <button class="btn-footer-next" id="btn-footer-next" onclick="nextTab()">Próxima Etapa →</button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- SUCCESS MODAL -->
+<div class="ov" id="ov-succ">
+  <div class="modal wide">
+    <div class="mh">
+      <div class="mt">Cadastro Concluído</div>
+      <button class="mc" onclick="closeOv('ov-succ')">✕</button>
+    </div>
+    <div class="mb">
+      <div style="text-align:center;padding:16px 0 18px">
+        <div class="succ-icon"><svg viewBox="0 0 36 36"><polyline points="6,18 14,26 30,10"/></svg></div>
+        <div style="font-size:20px;font-weight:900;margin-bottom:6px;color:var(--text-main);text-transform:uppercase;letter-spacing:.3px">Cadastro Realizado com Sucesso!</div>
+        <div style="font-size:13px;color:var(--text-sec);margin-bottom:14px">Dados registrados e encaminhados para análise de crédito.</div>
+        <div class="demo-banner">⚠️ Cadastro concluído com sucesso. Dados não persistidos — ambiente demonstrativo.</div>
+      </div>
+      <div class="summ-card">
+        <div class="summ-head">Protocolo do Cadastro</div>
+        <div class="summ-body" id="final-summ"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="bn" style="padding:8px 16px;border-radius:var(--r-sm);color:var(--text-sec);border-color:var(--border)" onclick="closeOv('ov-succ')">Fechar</button>
+      <button onclick="resetForm();closeOv('ov-succ')"
+        style="background:var(--royal);color:#fff;border:none;padding:8px 18px;border-radius:var(--r-sm);font-size:13px;font-weight:900;cursor:pointer;text-transform:uppercase;letter-spacing:.4px">
+        ↺ Nova Ficha
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ERROR MODAL -->
+<div class="ov" id="ov-err">
+  <div class="modal">
+    <div class="mh">
+      <div class="mt" style="color:#fca5a5">⚠ Campos Obrigatórios Pendentes</div>
+      <button class="mc" onclick="closeOv('ov-err')">✕</button>
+    </div>
+    <div class="mb">
+      <p style="color:var(--text-sec);font-size:12px;margin-bottom:13px;font-weight:500">Preencha os campos abaixo antes de finalizar:</p>
+      <div class="errl" id="err-list"></div>
+    </div>
+    <div class="mf">
+      <button class="bn" style="padding:8px 16px;border-radius:var(--r-sm);color:var(--text-sec)" onclick="closeOv('ov-err')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════
+let curTab = 0;          // Aba ativa (0 a 5)
+const TABS = 6;          // Total de abas
+let ppeCargos = [];      // Cargos PPE selecionados
+let selDay = null;       // Dia de pagamento selecionado no calendário
+let clienteScenario = null; // Cenário atual do cliente (A, B, C, D ou null)
+
+const TAB_NAMES = [
+  'Controle & Origem',
+  'Dados Pessoais',
+  'Endereço & Contatos',
+  'Profissional & Financeiro',
+  'Crédito & Referências',
+  'Anexos & Finalização'
+];
+
+// Gerador de ID/Protocolo único por sessão
+const genID = () =>
+  `CLI-${new Date().getFullYear()}-${String(Math.floor(Math.random()*900000)+100000).slice(0,6)}`;
+
+// ══════════════════════════════════════════
+//  REGRA 4: CONSTRUÇÃO DA GRADE DE CALENDÁRIO NATIVO
+//  Cria botões de 1 a 28 + "Último".
+//  O usuário clica diretamente no número para selecionar — sem caixas de seleção.
+// ══════════════════════════════════════════
+(function buildDayGrid(){
+  const grid = document.getElementById('pd-grid');
+  if (!grid) return;
+
+  // Gera dias de 1 a 28
+  const days = [...Array(28).keys()].map(i => i + 1);
+  // Adiciona opção "Último" para último dia do mês
+  days.push('Último');
+
+  days.forEach(d => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pd-btn';
+    btn.textContent = d;
+
+    // Ao clicar em qualquer dia, seleciona e atualiza o campo hidden
+    btn.onclick = () => {
+      // Remove seleção de todos os botões
+      document.querySelectorAll('.pd-btn').forEach(b => b.classList.remove('sel'));
+      // Marca o botão clicado como selecionado
+      btn.classList.add('sel');
+      selDay = d;
+
+      // Atualiza o campo hidden (usado na validação e submissão)
+      const hiddenInput = document.getElementById('dia_pagamento');
+      hiddenInput.value = (d === 'Último') ? 'Último dia do mês' : String(d);
+
+      // Atualiza o display textual do dia selecionado
+      const display = document.getElementById('pd-selected-display');
+      if (display) {
+        display.textContent = (d === 'Último')
+          ? '📅 Dia selecionado: Último dia do mês'
+          : `📅 Dia selecionado: ${d}`;
+      }
+
+      toast(`📅 Dia ${d} selecionado como data de recebimento`, 'info');
+      updProgress();
+    };
+
+    grid.appendChild(btn);
+  });
+})();
+
+// ══════════════════════════════════════════
+//  REGRA 1: BANCO DE DADOS SIMULADO DE CLIENTES
+//  Simula consulta à API/BD em tempo real.
+//  Determinismo baseado nos últimos dígitos do CPF para consistência na demo.
+// ══════════════════════════════════════════
+
+/**
+ * Simula busca de cliente no banco de dados.
+ * Retorna objeto com o cenário e dados históricos.
+ * @param {string} cpf - CPF sem máscara (11 dígitos)
+ * @returns {object} { cenario: 'A'|'B'|'C'|'D', contratos, emprestimos }
+ */
+function simularConsultaBD(cpf) {
+  if (!cpf || cpf.length < 11) return null;
+
+  // Usa os últimos 2 dígitos do CPF para determinar o cenário
+  // (garante resultado consistente para a mesma entrada)
+  const ultimos = parseInt(cpf.slice(-2), 10);
+
+  if (ultimos >= 0 && ultimos <= 24) {
+    // Cenário A: Cliente novo — não existe no BD
+    return { cenario: 'A', contratos: 0, emprestimos: 0 };
+  } else if (ultimos >= 25 && ultimos <= 49) {
+    // Cenário B: Cliente regular, sem contrato ativo
+    const contratos  = Math.floor(Math.random() * 5) + 2;
+    const emprestimos = contratos + Math.floor(Math.random() * 2);
+    return { cenario: 'B', contratos, emprestimos };
+  } else if (ultimos >= 50 && ultimos <= 74) {
+    // Cenário C: Cliente com contrato vigente (gatilho de segurança)
+    return { cenario: 'C', contratos: 0, emprestimos: 0 };
+  } else {
+    // Cenário D: Cliente inadimplente / em débito (alerta crítico)
+    return { cenario: 'D', contratos: 0, emprestimos: 0 };
+  }
+}
+
+/**
+ * REGRA 1: Calcula a idade exata a partir de uma string DD/MM/AAAA.
+ * Retorna null se a data for inválida.
+ * @param {string} dataNasc - Data no formato DD/MM/AAAA
+ * @returns {number|null} Idade em anos ou null
+ */
+function calcularIdade(dataNasc) {
+  if (!dataNasc || dataNasc.length < 10) return null;
+  const [d, m, a] = dataNasc.split('/').map(Number);
+  if (!d || !m || !a || a < 1900) return null;
+
+  const hoje = new Date();
+  const nasc  = new Date(a, m - 1, d);
+  let idade = hoje.getFullYear() - nasc.getFullYear();
+  const mesOk = hoje.getMonth() > nasc.getMonth() ||
+    (hoje.getMonth() === nasc.getMonth() && hoje.getDate() >= nasc.getDate());
+  if (!mesOk) idade--;
+
+  return idade >= 0 && idade < 120 ? idade : null;
+}
+
+/**
+ * REGRA 1: Rotina principal de interceptação de dados.
+ * Disparada ao preencher Nome, Nascimento ou CPF (onblur).
+ * Renderiza o Card de Feedback com o cenário detectado (A, B, C ou D).
+ * Também aplica/remove classes CSS de alerta globais no body.
+ */
+function checkClienteStatus() {
+  const nome    = document.getElementById('nome')?.value?.trim() || '';
+  const nascStr = document.getElementById('nascimento')?.value?.trim() || '';
+  const cpfRaw  = document.getElementById('cpf')?.value?.replace(/\D/g,'') || '';
+
+  const card = document.getElementById('cliente-feedback-card');
+  if (!card) return;
+
+  // Só exibe o card quando os três campos essenciais estão preenchidos
+  if (!nome || nascStr.length < 10 || cpfRaw.length < 11) {
+    card.className = '';          // Remove classes de cenário
+    card.classList.remove('show');
+    card.innerHTML = '';
+    // Remove alerta global do formulário (Cenário D)
+    document.body.classList.remove('alerta-inadimplente');
+    clienteScenario = null;
+    return;
+  }
+
+  // Calcula a idade com base na data de nascimento informada
+  const idade = calcularIdade(nascStr);
+  if (idade === null) return; // Data inválida: aguarda correção
+
+  // Consulta o "BD" simulado usando o CPF
+  const resultado = simularConsultaBD(cpfRaw);
+  if (!resultado) return;
+
+  clienteScenario = resultado.cenario;
+
+  // ── Monta o HTML interno do card conforme o cenário ──────────────────────
+
+  // Iniciais do nome para o avatar
+  const initials = nome.split(' ')
+    .filter(w => w.length > 0)
+    .slice(0, 2)
+    .map(w => w[0].toUpperCase())
+    .join('');
+
+  let badgeHtml = '';
+  let msgOperador = '';
+  let historicoHtml = '';
+  let icone = '';
+
+  switch (resultado.cenario) {
+
+    // ── CENÁRIO A: Cliente Novo ──────────────────────────────────────────────
+    case 'A':
+      icone = '🆕';
+      badgeHtml = `<span class="cfb-badge">🆕 Status: Cliente Novo</span>`;
+      // Sem mensagem adicional; preenchimento normal permitido
+      document.body.classList.remove('alerta-inadimplente');
+      // Habilita o botão de contrato (caso estivesse desabilitado)
+      const btnContratoA = document.getElementById('btn-enviar-contrato');
+      if (btnContratoA) btnContratoA.disabled = false;
+      break;
+
+    // ── CENÁRIO B: Cliente Regular sem Contrato Ativo ───────────────────────
+    case 'B':
+      icone = '✅';
+      badgeHtml = `<span class="cfb-badge">✅ Status: Regular / Sem Contratos Ativos</span>`;
+      // Exibe histórico: total de contratos e quantidade de empréstimos
+      historicoHtml = `
+        <div class="cfb-historico">
+          <div class="cfb-stat">
+            <div class="cfb-stat-num">${resultado.contratos}</div>
+            <div class="cfb-stat-lbl">Contratos Assinados</div>
+          </div>
+          <div class="cfb-stat">
+            <div class="cfb-stat-num">${resultado.emprestimos}</div>
+            <div class="cfb-stat-lbl">Empréstimos Realizados</div>
+          </div>
+        </div>`;
+      document.body.classList.remove('alerta-inadimplente');
+      const btnContratoB = document.getElementById('btn-enviar-contrato');
+      if (btnContratoB) btnContratoB.disabled = false;
+      break;
+
+    // ── CENÁRIO C: Regular mas com Contrato Vigente (Gatilho de Segurança) ──
+    case 'C':
+      icone = '⚠️';
+      badgeHtml = `<span class="cfb-badge">⚠️ Status: Regular, porém com Contrato Vigente</span>`;
+      // Mensagem clara para o operador explicando o bloqueio
+      msgOperador = `
+        <div class="cfb-operador-msg">
+          <strong>⚠ Atenção Operador:</strong> Cliente possui empréstimo ativo.
+          Não é permitida a concessão de um novo crédito até a quitação do atual.
+          <strong>Bloqueio automático do sistema ativo para novas propostas.</strong>
+          A ficha pode ser preenchida apenas para atualização cadastral.
+        </div>`;
+      document.body.classList.remove('alerta-inadimplente');
+      // Desabilita o botão de nova proposta de crédito
+      const btnContratoC = document.getElementById('btn-enviar-contrato');
+      if (btnContratoC) btnContratoC.disabled = true;
+      break;
+
+    // ── CENÁRIO D: Inadimplente / Em Débito ─────────────────────────────────
+    case 'D':
+      icone = '🚨';
+      badgeHtml = `<span class="cfb-badge">🚨 ALERTA: CLIENTE EM DÉBITO COM A EMPRESA</span>`;
+      // Mensagem proeminente de alerta crítico
+      msgOperador = `
+        <div class="cfb-operador-msg">
+          <strong>🚨 ALERTA CRÍTICO:</strong> Este cliente possui débitos em aberto com a empresa.
+          O preenchimento da ficha prossegue normalmente para atualização cadastral,
+          porém nenhuma nova concessão de crédito será autorizada nesta situação.
+          Acione a equipe de cobrança antes de avançar.
+        </div>`;
+      // Aplica classe global de alerta visual (Cenário D):
+      // muda bordas e fundos de toda a área de formulário para tons de vermelho
+      document.body.classList.add('alerta-inadimplente');
+      const btnContratoD = document.getElementById('btn-enviar-contrato');
+      if (btnContratoD) btnContratoD.disabled = true;
+      break;
+  }
+
+  // Monta o HTML completo do card de feedback
+  card.innerHTML = `
+    <div class="cfb-header">
+      <div class="cfb-cliente-info">
+        <div class="cfb-avatar">${initials || '?'}</div>
+        <div>
+          <div class="cfb-nome">${nome}</div>
+          <div class="cfb-idade">${icone} ${idade} anos — CPF: ${document.getElementById('cpf').value}</div>
+        </div>
+      </div>
+      ${badgeHtml}
+    </div>
+    ${historicoHtml}
+    ${msgOperador}
+  `;
+
+  // Aplica a classe de estilo do cenário ao card
+  card.className = `cenario-${resultado.cenario.toLowerCase()} show`;
+}
+
+// ══════════════════════════════════════════
+//  REGRA 2: LÓGICA CONDICIONAL DE APOSENTADO/PENSIONISTA
+// ══════════════════════════════════════════
+
+/**
+ * Tratamento do dropdown secundário de órgão (Aposentado/Pensionista).
+ * Se "Outro" for selecionado, exibe o campo de texto livre obrigatório.
+ * Se outra opção for escolhida, oculta e reseta o campo "Outro".
+ * @param {HTMLSelectElement} sel - O select de órgão
+ */
+function handleAposOrgao(sel) {
+  const bloco = document.getElementById('b-apos-outro');
+  const inputOutro = document.getElementById('apos_orgao_outro');
+
+  if (sel.value === 'Outro') {
+    // Exibe e torna obrigatório o campo de texto livre
+    openC('b-apos-outro');
+    if (inputOutro) {
+      inputOutro.required = true;
+    }
+  } else {
+    // Oculta e reseta o campo de texto livre
+    closeC('b-apos-outro');
+    if (inputOutro) {
+      inputOutro.value = '';
+      inputOutro.required = false;
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+//  REGRA 3: LÓGICA DO CAMPO "POSSUI BENS?"
+// ══════════════════════════════════════════
+
+/**
+ * Exibe ou oculta o bloco de detalhamento de bens patrimoniais
+ * com base na seleção do select "possui_bens".
+ * @param {HTMLSelectElement} sel - O select de bens
+ */
+function handleBens(sel) {
+  const hiddenBens = document.getElementById('bens');
+  const descricao  = document.getElementById('bens_descricao');
+
+  if (sel.value === 'Sim') {
+    hiddenBens.value = 'Sim';
+    openC('b-bens-detalhe');
+    // Torna o campo de descrição obrigatório quando "Sim"
+    if (descricao) descricao.required = true;
+    toast('🏠 Descreva os bens no campo abaixo', 'info');
+  } else {
+    hiddenBens.value = sel.value || '';
+    closeC('b-bens-detalhe');
+    // Remove obrigatoriedade e limpa ao selecionar "Não"
+    if (descricao) {
+      descricao.value = '';
+      descricao.required = false;
+    }
+    document.getElementById('bens-cnt').textContent = '0';
+  }
+  updProgress();
+}
+
+/**
+ * Contador de caracteres da textarea de descrição de bens.
+ * @param {HTMLTextAreaElement} el
+ */
+function cntBens(el) {
+  const counter = document.getElementById('bens-cnt');
+  if (counter) counter.textContent = el.value.length;
+}
+
+// ══════════════════════════════════════════
+//  NAVEGAÇÃO ENTRE ABAS
+// ══════════════════════════════════════════
+
+/**
+ * Navega para a aba de índice n.
+ * Atualiza todos os indicadores visuais (tabs, sidebar, footer).
+ * REGRA 5: Na última aba (5), o botão "Próximo" é substituído por "Finalizar".
+ * @param {number} n - Índice da aba (0 a 5)
+ */
+function goTab(n) {
+  // Exibe apenas a aba alvo
+  document.querySelectorAll('.tab').forEach((t, i) =>
+    t.classList.toggle('active', i === n)
+  );
+
+  // Atualiza tabs superiores (done/active)
+  document.querySelectorAll('.ptab').forEach((t, i) => {
+    t.classList.toggle('active', i === n);
+    t.classList.toggle('done', i < n);
+  });
+
+  // Atualiza itens da sidebar
+  document.querySelectorAll('.sl-item[data-tab]').forEach(el => {
+    const t = +el.dataset.tab;
+    el.classList.toggle('active', t === n);
+    el.classList.toggle('done', t < n);
+  });
+
+  curTab = n;
+
+  // ── Atualiza botões de navegação (sidebar) ──
+  document.getElementById('btn-prev-sl').disabled = (n === 0);
+  const nxtSl = document.getElementById('btn-next-sl');
+  nxtSl.textContent = n === TABS - 1 ? 'Finalizar ✓' : 'Próximo →';
+
+  // ── Atualiza botões do footer fixo ──
+  const footerPrev = document.getElementById('btn-footer-prev');
+  const footerNext = document.getElementById('btn-footer-next');
+  if (footerPrev) footerPrev.disabled = (n === 0);
+  if (footerNext) {
+    if (n === TABS - 1) {
+      // REGRA 5: Na última aba o botão vira "Finalizar Cadastro"
+      footerNext.textContent = '✅ Finalizar Cadastro';
+    } else {
+      footerNext.textContent = 'Próxima Etapa →';
+    }
+    // Não desabilita o botão — sempre permite avançar ou finalizar
+    footerNext.disabled = false;
+  }
+
+  // Atualiza informação de etapa no footer
+  const footerInfo = document.getElementById('footer-tab-info');
+  if (footerInfo) {
+    footerInfo.textContent = `📋 Etapa ${n + 1} de ${TABS} — ${TAB_NAMES[n]}`;
+  }
+
+  // Se chegou na aba final, reconstrói o resumo
+  if (n === TABS - 1) buildSummary();
+
+  updProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** Avança para a próxima aba. Na última, aciona finalizar(). */
+function nextTab() {
+  if (curTab < TABS - 1) goTab(curTab + 1);
+  else finalizar();
+}
+
+/** Retorna para a aba anterior. */
+function prevTab() {
+  if (curTab > 0) goTab(curTab - 1);
+}
+
+// ══════════════════════════════════════════
+//  PROGRESSO GLOBAL
+// ══════════════════════════════════════════
+
+// Campos monitorados para cálculo de progresso
+const TRACK = [
+  'nome','cpf','rg','nascimento','nome_mae','estado_civil',
+  'origem_lead','funcionario','cep','cidade','bairro','endereco',
+  'celular','email','tipo_res','prof_tipo','salario_liquido',
+  'forma_receb','freq_pagamento','dia_pagamento',
+  'valor_solicitado','vencimento','finalidade',
+  'ref1_nome','ref1_af','ref1_tel',
+  'ref2_nome','ref2_af','ref2_tel',
+  'ref3_nome','ref3_af','ref3_tel'
+];
+
+/**
+ * Recalcula e atualiza todas as barras e percentuais de progresso.
+ * @returns {number} Porcentagem (0–100)
+ */
+function updProgress() {
+  let filled = 0;
+  TRACK.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value.trim()) filled++;
+  });
+  // SCR conta como um campo extra
+  if (document.getElementById('scr_aut')?.checked) filled++;
+
+  const total = TRACK.length + 1;
+  const pct = Math.round((filled / total) * 100);
+
+  // Atualiza barras de progresso e percentuais
+  ['sh-fill','sl-fill'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.width = pct + '%';
+  });
+  ['sh-pct','sl-pct'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = pct + '%';
+  });
+
+  // Atualiza badge de status no header
+  const sb = document.getElementById('sh-status');
+  if (sb) {
+    if      (pct >= 100) { sb.className = 'sb-badge sb-fin';  sb.textContent = '● Finalizada'; }
+    else if (pct > 0)    { sb.className = 'sb-badge sb-and';  sb.textContent = '● Em andamento'; }
+    else                 { sb.className = 'sb-badge sb-pend'; sb.textContent = '● Pendente'; }
+  }
+
+  return pct;
+}
+
+// Atualização periódica (a cada 3s) para capturar mudanças via digitação
+setInterval(updProgress, 3000);
+
+// ══════════════════════════════════════════
+//  MÁSCARAS DE ENTRADA
+// ══════════════════════════════════════════
+
+/** Formata CPF: 000.000.000-00 */
+function mCPF(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if      (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/(\d{3})(\d{0,3})/, '$1.$2');
+  el.value = v;
+}
+
+/** Formata telefone: (00) 00000-0000 */
+function mTel(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,11);
+  if      (v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  else if (v.length > 6)  v = v.replace(/(\d{2})(\d{4,5})(\d{0,4})/, '($1) $2-$3');
+  else if (v.length > 2)  v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+  el.value = v;
+}
+
+/** Formata CEP: 00000-000 */
+function mCEP(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,8);
+  if (v.length > 5) v = v.replace(/(\d{5})(\d{0,3})/, '$1-$2');
+  el.value = v;
+}
+
+/** Formata data: DD/MM/AAAA */
+function mDate(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,8);
+  if      (v.length > 4) v = v.replace(/(\d{2})(\d{2})(\d{0,4})/, '$1/$2/$3');
+  else if (v.length > 2) v = v.replace(/(\d{2})(\d{0,2})/, '$1/$2');
+  el.value = v;
+}
+
+/** Formata valor monetário: R$ 0,00 */
+function mMoney(el) {
+  let v = el.value.replace(/\D/g,'');
+  if (!v) { el.value = ''; return; }
+  el.value = 'R$ ' + (+v / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+}
+
+/** Formata RG: 00.000.000-0 */
+function mRG(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,9);
+  if      (v.length > 8) v = v.replace(/(\d{2})(\d{3})(\d{3})(\d{1})/, '$1.$2.$3-$4');
+  else if (v.length > 5) v = v.replace(/(\d{2})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 2) v = v.replace(/(\d{2})(\d{0,3})/, '$1.$2');
+  el.value = v;
+}
+
+/** Formata CNPJ: 00.000.000/0000-00 */
+function mCNPJ(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,14);
+  if      (v.length > 12) v = v.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  else if (v.length > 8)  v = v.replace(/(\d{2})(\d{3})(\d{3})(\d{0,4})/, '$1.$2.$3/$4');
+  else if (v.length > 5)  v = v.replace(/(\d{2})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 2)  v = v.replace(/(\d{2})(\d{0,3})/, '$1.$2');
+  el.value = v;
+}
+
+// ══════════════════════════════════════════
+//  VALIDAÇÕES
+// ══════════════════════════════════════════
+
+/** Valida CPF com algoritmo oficial (módulo 11) */
+function vCPF(el) {
+  const c = el.value.replace(/\D/g,'');
+  if (c.length < 11 || /^(\d)\1+$/.test(c)) { st(el,'invalid'); return false; }
+  let s = 0;
+  for (let i = 0; i < 9; i++) s += +c[i] * (10 - i);
+  let r = (s * 10) % 11; if (r >= 10) r = 0;
+  if (r !== +c[9]) { st(el,'invalid'); return false; }
+  s = 0;
+  for (let i = 0; i < 10; i++) s += +c[i] * (11 - i);
+  r = (s * 10) % 11; if (r >= 10) r = 0;
+  if (r !== +c[10]) { st(el,'invalid'); return false; }
+  st(el,'valid');
+  return true;
+}
+
+/** Valida CNPJ (tamanho 14) */
+function vCNPJ(el) {
+  const v = el.value.replace(/\D/g,'');
+  st(el, v.length === 14 ? 'valid' : 'invalid');
+  return v.length === 14;
+}
+
+/** Valida campo não-vazio */
+function vNE(el) {
+  const ok = !!el.value.trim();
+  st(el, ok ? 'valid' : 'invalid');
+  return ok;
+}
+
+/** Valida formato de e-mail */
+function vEmail(el) {
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
+  st(el, ok ? 'valid' : 'invalid');
+  return ok;
+}
+
+/** Valida telefone (mínimo 10 dígitos) */
+function vTel(el) {
+  const ok = el.value.replace(/\D/g,'').length >= 10;
+  st(el, ok ? 'valid' : 'invalid');
+  return ok;
+}
+
+/** Aplica classe de estado ao input ('valid' ou 'invalid') */
+function st(el, s) {
+  el.classList.remove('valid','invalid');
+  if (s) el.classList.add(s);
+}
+
+// ══════════════════════════════════════════
+//  CAMPOS DINÂMICOS / CONDICIONAIS
+// ══════════════════════════════════════════
+
+/** Alterna botões toggle e armazena valor no hidden input */
+function setTog(btn, id, val) {
+  btn.parentElement.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).value = val;
+}
+
+/** Abre um bloco condicional (.cblock) */
+function openC(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('open');
+}
+
+/** Fecha um bloco condicional (.cblock) */
+function closeC(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+}
+
+/** Exibe ou oculta um bloco simples (display) */
+function togBlock(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = show ? '' : 'none';
+}
+
+/** Alterna checkbox personalizado */
+function togChk(rowId, cbId) {
+  const row = document.getElementById(rowId);
+  row.classList.toggle('chk');
+  document.getElementById(cbId).checked = row.classList.contains('chk');
+  updProgress();
+}
+
+/** Habilita/desabilita campo de cônjuge conforme estado civil */
+function handleEC(sel) {
+  const c = document.getElementById('nome_conjuge');
+  c.disabled = (sel.value === 'Solteiro(a)');
+  if (sel.value === 'Solteiro(a)') c.value = '';
+}
+
+/** Seleciona radio pill e atualiza hidden input */
+function selR(pill, id, val) {
+  pill.parentElement.querySelectorAll('.rpill').forEach(p => p.classList.remove('sel'));
+  pill.classList.add('sel');
+  document.getElementById(id).value = val;
+}
+
+/**
+ * REGRA 2: Seleciona o tipo profissional e gerencia blocos condicionais.
+ * Para Aposentado/Pensionista: exibe o dropdown de órgão exclusivo.
+ * Para outros: oculta e reseta todos os campos filhos.
+ * @param {HTMLElement} pill - O elemento radio pill clicado
+ * @param {string} tipo - Tipo de vínculo selecionado
+ */
+function selProf(pill, tipo) {
+  pill.parentElement.querySelectorAll('.rpill').forEach(p => p.classList.remove('sel'));
+  pill.classList.add('sel');
+  document.getElementById('prof_tipo').value = tipo;
+
+  // Fecha todos os blocos condicionais de perfil profissional
+  ['b-clt','b-mei','b-aut','b-serv'].forEach(b => closeC(b));
+
+  // Abre o bloco correspondente ao perfil selecionado
+  if      (tipo === 'CLT')              openC('b-clt');
+  else if (tipo === 'MEI' || tipo === 'Empresário') openC('b-mei');
+  else if (tipo === 'Autônomo')         openC('b-aut');
+  else if (tipo === 'Servidor Público') openC('b-serv');
+
+  // ── REGRA 2: Lógica de Aposentado/Pensionista ──
+  if (tipo === 'Aposentado' || tipo === 'Pensionista') {
+    // Exibe o dropdown exclusivo de órgão/vínculo previdenciário
+    openC('b-apos-orgao');
+    // Reseta a seleção anterior de órgão
+    const orgaoSel = document.getElementById('apos_orgao');
+    if (orgaoSel) orgaoSel.value = '';
+    // Oculta o sub-campo "Outro" até que seja selecionado
+    closeC('b-apos-outro');
+    const outroInput = document.getElementById('apos_orgao_outro');
+    if (outroInput) { outroInput.value = ''; outroInput.required = false; }
+  } else {
+    // Ao mudar para outro tipo: oculta e reseta todos os campos filhos de aposentado
+    closeC('b-apos-orgao');
+    closeC('b-apos-outro');
+    const orgaoSel  = document.getElementById('apos_orgao');
+    const outroInput = document.getElementById('apos_orgao_outro');
+    if (orgaoSel)    orgaoSel.value = '';
+    if (outroInput)  { outroInput.value = ''; outroInput.required = false; }
+  }
+
+  toast(`👔 Perfil ${tipo} selecionado — campos ajustados`, 'info');
+}
+
+/** Alterna seleção de cargo PPE */
+function togPPE(item, cargo) {
+  if (cargo === '__outro__') {
+    item.classList.toggle('chk');
+    const on = item.classList.contains('chk');
+    togBlock('ppe-outro', on);
+    const idx = ppeCargos.indexOf('Outro Cargo Relevante');
+    if (on && idx < 0) ppeCargos.push('Outro Cargo Relevante');
+    else if (!on && idx > -1) ppeCargos.splice(idx, 1);
+  } else {
+    item.classList.toggle('chk');
+    const idx = ppeCargos.indexOf(cargo);
+    if (item.classList.contains('chk')) ppeCargos.push(cargo);
+    else if (idx > -1) ppeCargos.splice(idx, 1);
+  }
+  document.getElementById('ppe_cargos').value = ppeCargos.join(', ');
+}
+
+/** Atualiza nome do funcionário no header e status bar */
+function updFunc(v) {
+  const el = document.getElementById('sh-func');
+  if (el) el.textContent = v || '—';
+  const init = v.trim().split(' ').map(w => w[0] || '').join('').slice(0,2).toUpperCase();
+  if (init) {
+    const av = document.getElementById('h-av');
+    if (av) av.textContent = init;
+    const nm = document.getElementById('h-name');
+    if (nm) nm.textContent = v.split(' ')[0];
+  }
+}
+
+// ══════════════════════════════════════════
+//  VIA CEP — Preenchimento automático de endereço
+// ══════════════════════════════════════════
+async function buscaCEP() {
+  const cep = document.getElementById('cep').value.replace(/\D/g,'');
+  if (cep.length !== 8) return;
+  document.getElementById('cep-load').classList.add('show');
+  try {
+    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const d = await r.json();
+    if (!d.erro) {
+      document.getElementById('endereco').value = d.logradouro || '';
+      document.getElementById('bairro').value   = d.bairro     || '';
+      document.getElementById('cidade').value   = d.localidade || '';
+      document.getElementById('uf').value       = d.uf         || '';
+      st(document.getElementById('cep'), 'valid');
+      toast('✓ Endereço preenchido via ViaCEP', 'success');
+    } else {
+      st(document.getElementById('cep'), 'invalid');
+      toast('CEP não encontrado', 'error');
+    }
+  } catch(e) {
+    toast('Erro ao consultar ViaCEP', 'error');
+  } finally {
+    document.getElementById('cep-load').classList.remove('show');
+  }
+}
+
+// ══════════════════════════════════════════
+//  BUREAU DE CRÉDITO (Simulado)
+// ══════════════════════════════════════════
+function checkBureau() {
+  const cpf = document.getElementById('cpf').value.replace(/\D/g,'');
+  if (cpf.length !== 11) return;
+  document.getElementById('spanel').classList.remove('vis');
+  document.getElementById('bload').classList.add('show');
+  setTimeout(() => {
+    const score = Math.floor(Math.random() * 400) + 400;
+    const rest  = Math.random() > .7 ? Math.floor(Math.random() * 3) : 0;
+    const prot  = Math.random() > .85 ? 1 : 0;
+    const neg   = Math.random() > .6 ? Math.floor(Math.random() * 5) : 0;
+    const cls   = s => s > 700 ? 'g' : s > 500 ? 'm' : 'b';
+    const setV  = (id, v, c) => {
+      const el = document.getElementById(id);
+      el.textContent = v;
+      el.className = 'sv ' + c;
+    };
+    setV('sc-s', score, cls(score));
+    document.getElementById('sc-b').style.width = (score / 1000 * 100) + '%';
+    document.getElementById('sc-b').className = 'sfill ' + cls(score);
+    setV('sc-r', rest, rest === 0 ? 'g' : 'b');
+    setV('sc-p', prot, prot === 0 ? 'g' : 'b');
+    setV('sc-n', neg,  neg  === 0 ? 'g' : neg < 3 ? 'm' : 'b');
+    document.getElementById('bload').classList.remove('show');
+    document.getElementById('spanel').classList.add('vis');
+    toast('📊 Análise de crédito simulada concluída', 'info');
+  }, 1800);
+}
+
+// ══════════════════════════════════════════
+//  DROPZONE — Upload de documentos
+// ══════════════════════════════════════════
+function dzOver(e, id)      { e.preventDefault(); document.getElementById(id).classList.add('drag'); }
+function dzLeave(id)        { document.getElementById(id).classList.remove('drag'); }
+function dzDrop(e,dzId,pId) { e.preventDefault(); document.getElementById(dzId).classList.remove('drag'); renderFiles(e.dataTransfer.files, pId); }
+function dzSel(input, pId)  { renderFiles(input.files, pId); }
+
+function renderFiles(files, pId) {
+  const wrap = document.getElementById(pId);
+  Array.from(files).forEach(file => {
+    const t = document.createElement('div'); t.className = 'dzthumb';
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      t.appendChild(img);
+    } else {
+      t.classList.add('dzdoc');
+      const e = document.createElement('div');
+      e.className = 'dzext';
+      e.textContent = file.name.split('.').pop().toUpperCase();
+      t.appendChild(e);
+    }
+    const nm = document.createElement('div');
+    nm.className = 'dztname'; nm.title = file.name; nm.textContent = file.name;
+    const dl = document.createElement('button');
+    dl.className = 'dzdel'; dl.textContent = '✕';
+    dl.onclick = ev => { ev.stopPropagation(); t.remove(); };
+    t.appendChild(nm); t.appendChild(dl); wrap.appendChild(t);
+    toast(`📎 ${file.name} anexado`, 'success');
+  });
+}
+
+// ══════════════════════════════════════════
+//  CONTADORES DE CARACTERES
+// ══════════════════════════════════════════
+
+/** Contador para textarea de observações */
+function cntObs(el) {
+  document.getElementById('obs-cnt').textContent = el.value.length;
+}
+
+// ══════════════════════════════════════════
+//  TOAST — Notificações temporárias
+// ══════════════════════════════════════════
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('tw');
+  const t    = document.createElement('div');
+  t.className = `toast ${type}`;
+  const ic = { success:'✓', error:'✕', info:'ℹ' }[type] || 'ℹ';
+  t.innerHTML = `<span style="flex-shrink:0">${ic}</span><span>${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('tout');
+    setTimeout(() => t.remove(), 250);
+  }, 3400);
+}
+
+// ══════════════════════════════════════════
+//  RESUMO INTELIGENTE
+// ══════════════════════════════════════════
+
+/** Acessa o valor de um campo pelo ID (ou '—' se vazio) */
+function g(id) { return document.getElementById(id)?.value?.trim() || '—'; }
+
+/** Reconstrói o checklist e a tabela de resumo na aba de finalização */
+function buildSummary() {
+  const pct = updProgress();
+  const badge = document.getElementById('pct-badge');
+  if (badge) {
+    badge.textContent = pct + '% completo';
+    badge.className   = pct >= 80 ? 'chip chip-ok' : 'chip chip-warn';
+  }
+  const spt = document.getElementById('summ-pct');
+  if (spt) spt.textContent = pct + '%';
+
+  // Checklist de status de seções
+  const checks = [
+    { label: 'Dados pessoais completos',        ok: g('nome') !== '—' && g('cpf') !== '—' && g('rg') !== '—' },
+    { label: 'Endereço preenchido',             ok: g('cidade') !== '—' && g('endereco') !== '—' },
+    { label: 'Contatos informados',             ok: g('celular') !== '—' && g('email') !== '—' },
+    { label: 'Perfil profissional selecionado', ok: g('prof_tipo') !== '—' },
+    { label: 'Renda líquida informada',         ok: g('salario_liquido') !== '—' },
+    { label: 'Data de recebimento informada',   ok: g('dia_pagamento') !== '—' },
+    { label: 'Preferência de recebimento',      ok: g('forma_receb') !== '—' },
+    { label: '3 referências preenchidas',       ok: g('ref1_nome') !== '—' && g('ref2_nome') !== '—' && g('ref3_nome') !== '—' },
+    { label: 'Valor e finalidade do empréstimo',ok: g('valor_solicitado') !== '—' && g('finalidade') !== '—' },
+    { label: 'Autorização SCR assinada',        ok: document.getElementById('scr_aut')?.checked || false },
+    { label: 'Funcionário responsável informado',ok: g('funcionario') !== '—' },
+  ];
+
+  const cl = document.getElementById('chklist');
+  if (cl) {
+    cl.innerHTML = checks.map(c => `
+      <div class="cli">
+        <span class="cli-ic">${c.ok ? '✅' : '⚠️'}</span>
+        <span class="cli-lbl ${c.ok ? 'cli-ok' : 'cli-pend'}">${c.label}</span>
+        <span class="cli-st ${c.ok ? 'cli-ok' : 'cli-pend'}">${c.ok ? 'CONCLUÍDO' : 'PENDENTE'}</span>
+      </div>`).join('');
+  }
+
+  // Tabela resumo com todos os dados preenchidos
+  const rows = [
+    ['🪪 Protocolo',       g('id_cliente')],
+    ['📅 Data Cadastro',   g('data_cadastro')],
+    ['👨‍💼 Responsável',     g('funcionario')],
+    ['👤 Nome',            g('nome')],
+    ['🆔 CPF',             g('cpf')],
+    ['📋 RG',              g('rg')],
+    ['🎂 Nascimento',      g('nascimento')],
+    ['💍 Estado Civil',    g('estado_civil')],
+    ['📱 Celular',         g('celular')],
+    ['✉️ E-mail',          g('email')],
+    ['📍 Endereço',        `${g('endereco')}, ${g('numero')} — ${g('bairro')}, ${g('cidade')}/${g('uf')}`],
+    ['🏠 Tipo Residência', g('tipo_res')],
+    ['💼 Perfil',          g('prof_tipo')],
+    ['💰 Renda Líquida',   g('salario_liquido')],
+    ['📅 Freq. Pgto',      g('freq_pagamento')],
+    ['📅 Dia de Pgto',     g('dia_pagamento')],
+    ['🏦 Banco Pgto',      g('banco_pagamento')],
+    ['⚡ Recebimento',     g('forma_receb')],
+    ['🔑 Chave Pix',       g('chave_pix')],
+    ['🏦 Banco Principal', g('banco1')],
+    ['🏠 Possui Bens',     g('possui_bens') || g('bens')],
+    ['💳 Valor Solicitado',g('valor_solicitado')],
+    ['📆 Vencimento',      g('vencimento')],
+    ['🎯 Finalidade',      g('finalidade')],
+    ['⚠️ PPE',             g('ppe')],
+    ['📡 Origem Lead',     g('origem_lead')],
+  ];
+
+  const sb = document.getElementById('summ-body');
+  if (sb) {
+    sb.innerHTML = rows.map(([k, v]) => `
+      <div class="srow"><span class="sk">${k}</span><span class="sv2">${v}</span></div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════
+//  FINALIZAR CADASTRO
+// ══════════════════════════════════════════
+
+// Campos obrigatórios para validação final
+const REQUIRED = [
+  { id:'nome',           label:'Nome Completo',              tab:'Aba 2 — Pessoal' },
+  { id:'cpf',            label:'CPF',                        tab:'Aba 2 — Pessoal' },
+  { id:'rg',             label:'RG',                         tab:'Aba 2 — Pessoal' },
+  { id:'nascimento',     label:'Data de Nascimento',         tab:'Aba 2 — Pessoal' },
+  { id:'nome_mae',       label:'Nome da Mãe',                tab:'Aba 2 — Pessoal' },
+  { id:'estado_civil',   label:'Estado Civil',               tab:'Aba 2 — Pessoal' },
+  { id:'origem_lead',    label:'Origem do Lead',             tab:'Aba 1 — Controle' },
+  { id:'funcionario',    label:'Funcionário Responsável',    tab:'Aba 1 — Controle' },
+  { id:'cep',            label:'CEP',                        tab:'Aba 3 — Endereço' },
+  { id:'cidade',         label:'Cidade',                     tab:'Aba 3 — Endereço' },
+  { id:'bairro',         label:'Bairro',                     tab:'Aba 3 — Endereço' },
+  { id:'endereco',       label:'Endereço',                   tab:'Aba 3 — Endereço' },
+  { id:'celular',        label:'Celular',                    tab:'Aba 3 — Contatos' },
+  { id:'email',          label:'E-mail',                     tab:'Aba 3 — Contatos' },
+  { id:'tipo_res',       label:'Tipo de Residência',         tab:'Aba 3 — Endereço' },
+  { id:'prof_tipo',      label:'Perfil Profissional',        tab:'Aba 4 — Profissional' },
+  { id:'salario_liquido',label:'Renda Líquida',              tab:'Aba 4 — Financeiro' },
+  { id:'freq_pagamento', label:'Frequência de Pagamento',    tab:'Aba 4 — Financeiro' },
+  { id:'dia_pagamento',  label:'Dia de Pagamento (calendário)',tab:'Aba 4 — Financeiro' },
+  { id:'forma_receb',    label:'Preferência de Recebimento', tab:'Aba 4 — Bancário' },
+  { id:'valor_solicitado',label:'Valor Solicitado',          tab:'Aba 5 — Crédito' },
+  { id:'vencimento',     label:'Vencimento 1ª Parcela',      tab:'Aba 5 — Crédito' },
+  { id:'finalidade',     label:'Finalidade do Empréstimo',   tab:'Aba 5 — Crédito' },
+  { id:'ref1_nome',      label:'Referência 1 — Nome',        tab:'Aba 5 — Referências' },
+  { id:'ref1_af',        label:'Referência 1 — Afinidade',   tab:'Aba 5 — Referências' },
+  { id:'ref1_tel',       label:'Referência 1 — Telefone',    tab:'Aba 5 — Referências' },
+  { id:'ref2_nome',      label:'Referência 2 — Nome',        tab:'Aba 5 — Referências' },
+  { id:'ref2_af',        label:'Referência 2 — Afinidade',   tab:'Aba 5 — Referências' },
+  { id:'ref2_tel',       label:'Referência 2 — Telefone',    tab:'Aba 5 — Referências' },
+  { id:'ref3_nome',      label:'Referência 3 — Nome',        tab:'Aba 5 — Referências' },
+  { id:'ref3_af',        label:'Referência 3 — Afinidade',   tab:'Aba 5 — Referências' },
+  { id:'ref3_tel',       label:'Referência 3 — Telefone',    tab:'Aba 5 — Referências' },
+];
+
+function finalizar() {
+  // Coleta erros de campos obrigatórios
+  const errs = [];
+  REQUIRED.forEach(f => {
+    const el = document.getElementById(f.id);
+    if (!el || !el.value.trim()) errs.push(f);
+  });
+  // Verifica SCR separadamente
+  if (!document.getElementById('scr_aut').checked) {
+    errs.push({ label:'Autorização SCR do Banco Central', tab:'Aba 5 — Autorização' });
+  }
+
+  if (errs.length) {
+    document.getElementById('err-list').innerHTML = errs.map(e => `
+      <div class="ei"><span class="ea">${e.tab}</span><span class="ec">${e.label}</span></div>`).join('');
+    document.getElementById('ov-err').classList.add('open');
+    return;
+  }
+
+  // Monta resumo final para o modal de sucesso
+  const rows = [
+    ['🪪 Protocolo', g('id_cliente')], ['📅 Data', g('data_cadastro')],
+    ['👤 Nome', g('nome')], ['🆔 CPF', g('cpf')],
+    ['📱 Celular', g('celular')], ['🏙️ Cidade', `${g('cidade')}/${g('uf')}`],
+    ['💼 Perfil', g('prof_tipo')], ['💰 Renda Líquida', g('salario_liquido')],
+    ['📅 Dia de Pgto', g('dia_pagamento')], ['⚡ Recebimento', g('forma_receb')],
+    ['💳 Valor', g('valor_solicitado')], ['🎯 Finalidade', g('finalidade')],
+    ['🏦 Banco', g('banco1')], ['👨‍💼 Responsável', g('funcionario')],
+  ];
+  document.getElementById('final-summ').innerHTML = rows.map(([k,v]) => `
+    <div class="srow"><span class="sk">${k}</span><span class="sv2">${v}</span></div>`).join('');
+
+  // Atualiza status
+  const sb = document.getElementById('sh-status');
+  if (sb) { sb.className = 'sb-badge sb-fin'; sb.textContent = '● Finalizada'; }
+
+  document.getElementById('ov-succ').classList.add('open');
+  toast('🎉 Cadastro finalizado com sucesso!', 'success');
+}
+
+/** Simula envio do contrato digital */
+function simAssin() {
+  const em = g('email'), cel = g('celular');
+  toast(`✉️ Contrato enviado para ${em} | ${cel} (simulação)`, 'info');
+  setTimeout(() => toast('✓ Assinatura digital aguardando retorno', 'success'), 1600);
+}
+
+/** Fecha modais/overlays */
+function closeOv(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.ov').forEach(ov =>
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); })
+);
+
+function saveLocal() { toast('💾 Rascunho salvo localmente (demonstrativo)', 'info'); }
+
+// ══════════════════════════════════════════
+//  RESET — Nova Ficha
+// ══════════════════════════════════════════
+function resetForm() {
+  // Limpa todos os inputs, selects e textareas editáveis
+  document.querySelectorAll('input:not([readonly]),select,textarea').forEach(el => {
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+    el.classList.remove('valid','invalid');
+  });
+
+  // Reseta painéis e pré-visualizações
+  document.getElementById('spanel').classList.remove('vis');
+  ['prv-rg','prv-cpf','prv-ren','prv-res'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
+  });
+
+  // Reseta toggles e pills
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.rpill').forEach(p => p.classList.remove('sel'));
+  document.querySelectorAll('.ppeitem').forEach(p => p.classList.remove('chk'));
+  document.querySelectorAll('.pd-btn').forEach(b => b.classList.remove('sel'));
+
+  // Reseta checkbox SCR
+  document.getElementById('scr-row').classList.remove('chk');
+  document.getElementById('scr_aut').checked = false;
+
+  // Fecha todos os blocos condicionais
+  ['b-clt','b-mei','b-aut','b-serv','ppe-b','out-r','fin-outro',
+   'pix-key-b','b-apos-orgao','b-apos-outro','b-bens-detalhe'].forEach(b => closeC(b));
+
+  // Reabre o bloco de indicação (padrão: Sim)
+  document.getElementById('ind-b').classList.add('open');
+
+  // Reseta estado global
+  ppeCargos = []; selDay = null; clienteScenario = null;
+
+  // Remove alerta visual de inadimplência
+  document.body.classList.remove('alerta-inadimplente');
+
+  // Limpa card de feedback de cliente
+  const feedbackCard = document.getElementById('cliente-feedback-card');
+  if (feedbackCard) { feedbackCard.className = ''; feedbackCard.innerHTML = ''; }
+
+  // Reseta o display do dia de pagamento
+  const pdDisplay = document.getElementById('pd-selected-display');
+  if (pdDisplay) pdDisplay.textContent = '';
+
+  // Reseta PPE outros e contadores
+  togBlock('ppe-outro', false);
+  const obsCnt  = document.getElementById('obs-cnt');
+  const bensCnt = document.getElementById('bens-cnt');
+  if (obsCnt)  obsCnt.textContent  = '0';
+  if (bensCnt) bensCnt.textContent = '0';
+
+  // Habilita botão de contrato
+  const btnContrato = document.getElementById('btn-enviar-contrato');
+  if (btnContrato) btnContrato.disabled = false;
+
+  // Reinicia sessão com novo protocolo
+  initSession();
+  goTab(0);
+  toast('↺ Nova ficha iniciada', 'info');
+}
+
+// ══════════════════════════════════════════
+//  INICIALIZAÇÃO DE SESSÃO
+// ══════════════════════════════════════════
+function initSession() {
+  const id = genID();
+
+  // Preenche protocolo e data de cadastro (readonly)
+  const idEl = document.getElementById('id_cliente');
+  if (idEl) idEl.value = id;
+  const shId = document.getElementById('sh-id');
+  if (shId) shId.textContent = id;
+
+  const dt = new Date().toLocaleString('pt-BR');
+  const dtEl = document.getElementById('data_cadastro');
+  if (dtEl) dtEl.value = dt;
+  const shDt = document.getElementById('sh-dt');
+  if (shDt) shDt.textContent = dt;
+
+  // Preenche dados de auditoria
+  const br = navigator.userAgent.match(/(Chrome|Firefox|Safari|Edge|Opera)\/[\d.]+/)?.[0] || 'Desconhecido';
+  const audIp = document.getElementById('aud-ip'); if (audIp) audIp.textContent = 'IP: 187.x.x.x (interno)';
+  const audDt = document.getElementById('aud-dt'); if (audDt) audDt.textContent = dt;
+  const audBr = document.getElementById('aud-br'); if (audBr) audBr.textContent = br.split('/')[0];
+}
+
+// Executa a inicialização quando a página carrega
+initSession();
+
+// Atualiza o relógio de auditoria a cada 5 segundos
+setInterval(() => {
+  const dt = new Date().toLocaleString('pt-BR');
+  const audDt = document.getElementById('aud-dt');
+  if (audDt) audDt.textContent = dt;
+}, 5000);
+</script>
+</body>
+</html>
